@@ -6,6 +6,10 @@
   <title>LOVEOPOLY — Alex × Nu (3D Pixel Art Island)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Firebase JS SDK v10 (compat) for Realtime Presence (.info/connected & onDisconnect) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700;800&display=swap');
 
@@ -172,12 +176,49 @@
       text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff;
       animation: floatUpFade 1.15s ease-out forwards;
     }
+
+    /* ==================== PRESENCE & PARTNER ARRIVAL ==================== */
+    @keyframes arrivalPop {
+      0%   { transform: translate(-50%, -18px) scale(0.86); opacity: 0; }
+      18%  { transform: translate(-50%, 0px) scale(1.04); opacity: 1; }
+      32%  { transform: translate(-50%, 0px) scale(1.0); opacity: 1; }
+      85%  { transform: translate(-50%, 0px) scale(1.0); opacity: 1; }
+      100% { transform: translate(-50%, -14px) scale(0.92); opacity: 0; }
+    }
+    .arrival-banner-anim {
+      animation: arrivalPop 4.5s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes heartFloat {
+      0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+      25%  { opacity: 1; }
+      100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
+    }
+    .heart-float {
+      display: inline-block;
+      animation: heartFloat 1.4s ease-out infinite;
+    }
+    .presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      border: 1.5px solid #3d243b;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .presence-online  { background: #dcfce7; color: #166534; }
+    .presence-offline { background: #f3f4f6; color: #4b5563; }
+    .presence-left    { background: #fef3c7; color: #92400e; }
+    .presence-waiting { background: #f3e8ff; color: #6b21a8; }
   </style>
 </head>
 <body class="flex flex-col">
 
   <!-- ==================== OPENING SCREEN ==================== -->
-  <div id="openingScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background: radial-gradient(circle at 50% 42%, #3a4572 0%, #262e4f 58%, #181d34 100%);">
+  <div id="openingScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto" style="z-index: 40; background: radial-gradient(circle at 50% 42%, #3a4572 0%, #262e4f 58%, #181d34 100%);">
     <div class="pixel-box rounded-xl max-w-lg w-full p-5 sm:p-6 text-center">
       <div class="inline-block px-3 py-1 mb-2 rounded-full bg-[#ffe3ec] border-2 border-[#3d243b] text-[10px] font-extrabold tracking-wide text-[#b83b65]">
         🎄 GIÁNG SINH · CTXH FTU2 × ĐÀ LẠT × CẦU BA SON 🎄
@@ -230,7 +271,7 @@
       <div id="pCard0" class="flex items-center gap-1.5 px-2 py-1 rounded-lg border-2 border-[#3d243b] bg-[#e6f3ff]">
         <img src="data:image/png;base64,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" alt="Alex" class="w-8 h-8 pixelated" />
         <div class="leading-tight">
-          <div class="text-[11px] font-extrabold text-[#1e4e8c]">Alex <span id="pBadge0" class="text-[9px]"></span></div>
+          <div class="flex items-center gap-1 text-[11px] font-extrabold text-[#1e4e8c]"><span>Alex <span id="pBadge0" class="text-[9px]"></span></span><span id="pPresence0" class="presence-pill presence-waiting hidden">● Chờ</span></div>
           <div id="pMoney0" class="pixel-font text-[9px] text-[#361d2f]">1500k</div>
           <div id="pPairs0" class="flex items-center gap-0.5 text-[9px] font-extrabold text-[#1e4e8c]">Cặp: 0/3</div>
         </div>
@@ -251,7 +292,7 @@
       <!-- Player 2: Nu -->
       <div id="pCard1" class="flex items-center gap-1.5 px-2 py-1 rounded-lg border-2 border-[#3d243b] bg-[#ffe8f1]">
         <div class="leading-tight text-right">
-          <div class="text-[11px] font-extrabold text-[#b83280]"><span id="pBadge1" class="text-[9px]"></span> Nu</div>
+          <div class="flex items-center justify-end gap-1 text-[11px] font-extrabold text-[#b83280]"><span id="pPresence1" class="presence-pill presence-waiting hidden">● Chờ</span><span><span id="pBadge1" class="text-[9px]"></span> Nu</span></div>
           <div id="pMoney1" class="pixel-font text-[9px] text-[#361d2f]">1500k</div>
           <div id="pPairs1" class="flex items-center justify-end gap-0.5 text-[9px] font-extrabold text-[#b83280]">Cặp: 0/3</div>
         </div>
@@ -324,7 +365,7 @@
   </main>
 
   <!-- ==================== UNIVERSAL MODAL ==================== -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-40 bg-[#21152b]/70 backdrop-blur-[2px] flex items-center justify-center p-3">
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-[60] bg-[#21152b]/70 backdrop-blur-[2px] flex items-center justify-center p-3" style="z-index: 60;">
     <div class="pixel-box rounded-xl max-w-lg w-full max-h-[86dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-2.5 bg-[#ffe3ec] border-b-3 border-[#3d243b]">
         <h2 id="modalTitle" class="text-sm font-extrabold text-[#361d2f]">Thông báo</h2>
@@ -335,7 +376,10 @@
   </div>
 
   <!-- Toast -->
-  <div id="toastWrap" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 items-center"></div>
+  <div id="toastWrap" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-1.5 items-center" style="z-index: 70; pointer-events: none;"></div>
+
+  <!-- Partner Arrival Notification Banner (non-blocking) -->
+  <div id="partnerArrivalBanner" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-[75]" style="z-index: 75; pointer-events: none;"></div>
 
   <script>
     // ==================== UPLOADED ASSETS & PRIORITIZED PHOTOS ====================
@@ -486,8 +530,50 @@
       idToken: null,
       refreshToken: null,
       uid: null,
-      authPromise: null
+      authPromise: null,
+      sdkApp: null,
+      sdkReady: false,
+      presence: { alex: null, nu: null },
+      presenceInitialized: false,
+      lastPartnerStatus: null,
+      presenceConnRef: null,
+      presenceConnHandler: null,
+      presenceRoomRef: null,
+      presenceRoomHandler: null,
+      myPresenceRef: null,
+      arrivalTimer: null,
+      usingSdkStream: false
     };
+
+    function hasFirebaseSdk() {
+      return (
+        typeof window.firebase !== 'undefined' &&
+        typeof window.firebase.initializeApp === 'function' &&
+        typeof window.firebase.database === 'function'
+      );
+    }
+
+    function initFirebaseSdk() {
+      if (!hasFirebaseSdk()) return false;
+      try {
+        if (!MP.sdkApp) {
+          if (window.firebase.apps && window.firebase.apps.length > 0) {
+            MP.sdkApp = window.firebase.app();
+          } else {
+            MP.sdkApp = window.firebase.initializeApp({
+              apiKey: FIREBASE_API_KEY,
+              databaseURL: FIREBASE_DATABASE_URL
+            });
+          }
+        }
+        MP.sdkReady = true;
+        return true;
+      } catch (e) {
+        console.warn('Không thể khởi tạo Firebase JS SDK, chuyển sang chế độ REST:', e);
+        MP.sdkReady = false;
+        return false;
+      }
+    }
 
     function saveMpCfg() {
       try {
@@ -507,7 +593,7 @@
           const c = JSON.parse(raw);
           if (c.roomCode) {
             MP.roomCode = c.roomCode;
-            MP.role = c.role;
+            MP.role = (c.role === 0 || c.role === 1) ? c.role : null;
             MP.refreshToken = c.refreshToken || null;
           }
         }
@@ -535,11 +621,33 @@
     }
 
     async function ensureFirebaseAuth(forceRefresh = false) {
-      if (!forceRefresh && MP.idToken) return MP.idToken;
+      if (!forceRefresh && MP.idToken && MP.uid) return MP.idToken;
       if (MP.authPromise) return MP.authPromise;
 
       MP.authPromise = (async () => {
         try {
+          // Prefer Firebase JS SDK Auth so SDK Realtime Database presence & REST share the exact same auth.uid
+          if (initFirebaseSdk() && typeof window.firebase.auth === 'function') {
+            try {
+              const auth = window.firebase.auth();
+              let user = auth.currentUser;
+              if (!user) {
+                const cred = await auth.signInAnonymously();
+                user = cred.user;
+              }
+              if (user) {
+                const token = await user.getIdToken(forceRefresh);
+                MP.idToken = token;
+                MP.uid = user.uid;
+                MP.refreshToken = user.refreshToken || MP.refreshToken;
+                saveMpCfg();
+                return MP.idToken;
+              }
+            } catch (sdkAuthErr) {
+              console.warn('Firebase SDK Auth lỗi, thử REST fallback:', sdkAuthErr);
+            }
+          }
+
           let result;
           if (MP.refreshToken) {
             try {
@@ -595,6 +703,276 @@
         response = await fetch(`${MP.dbUrl}${path}${separator}auth=${encodeURIComponent(retryToken)}`, options);
       }
       return response;
+    }
+
+    function roleToKey(role) {
+      return role === 0 ? 'alex' : (role === 1 ? 'nu' : null);
+    }
+
+    function roleToName(role) {
+      return role === 0 ? 'Alex' : 'Nu';
+    }
+
+    function formatPresenceMeta(entry) {
+      if (!entry || !entry.status) {
+        return { cls: 'presence-waiting', label: 'Đang chờ', short: '⏳ Chờ', dot: '⏳' };
+      }
+      if (entry.status === 'online') {
+        return { cls: 'presence-online', label: 'Online', short: '🟢 Online', dot: '🟢' };
+      }
+      if (entry.status === 'left') {
+        return { cls: 'presence-left', label: 'Đã rời phòng', short: '🚪 Đã rời', dot: '🚪' };
+      }
+      return { cls: 'presence-offline', label: 'Offline', short: '⚪ Offline', dot: '⚪' };
+    }
+
+    function buildPresenceCardsHtml() {
+      const items = [
+        { role: 0, key: 'alex', name: 'Alex', img: ASSETS.alexChibi, accent: '#1e4e8c', bg: '#e6f3ff' },
+        { role: 1, key: 'nu', name: 'Nu', img: ASSETS.nuChibi, accent: '#b83280', bg: '#ffe8f1' }
+      ];
+      return items.map(it => {
+        const meta = formatPresenceMeta(MP.presence[it.key]);
+        const isMe = MP.roomCode && MP.role === it.role;
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-lg border-2 border-[#3d243b]" style="background:${it.bg}">
+            <img src="${it.img}" alt="${it.name}" class="w-9 h-9 pixelated shrink-0" />
+            <div class="min-w-0 leading-tight">
+              <div class="text-[11px] font-extrabold truncate" style="color:${it.accent}">${it.name}${isMe ? ' <span class="text-[9px] text-[#361d2f]">(Bạn)</span>' : ''}</div>
+              <span class="presence-pill ${meta.cls} mt-0.5">${meta.short}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderPresenceUI() {
+      const inRoom = Boolean(MP.roomCode);
+      const p0 = document.getElementById('pPresence0');
+      const p1 = document.getElementById('pPresence1');
+      if (p0) {
+        p0.classList.toggle('hidden', !inRoom);
+        if (inRoom) {
+          const m0 = formatPresenceMeta(MP.presence.alex);
+          p0.className = `presence-pill ${m0.cls}`;
+          p0.textContent = m0.short;
+        }
+      }
+      if (p1) {
+        p1.classList.toggle('hidden', !inRoom);
+        if (inRoom) {
+          const m1 = formatPresenceMeta(MP.presence.nu);
+          p1.className = `presence-pill ${m1.cls}`;
+          p1.textContent = m1.short;
+        }
+      }
+      const pill = document.getElementById('onlineStatusPill');
+      if (pill) {
+        if (inRoom) {
+          pill.classList.remove('hidden');
+          const partnerKey = MP.role === 0 ? 'nu' : 'alex';
+          const partnerName = MP.role === 0 ? 'Nu' : 'Alex';
+          const pm = formatPresenceMeta(MP.presence[partnerKey]);
+          pill.textContent = MP.connected
+            ? `● ${MP.roomCode} · ${partnerName}: ${pm.label}`
+            : `○ ${MP.roomCode} · Đang nối lại`;
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+      const modalGrid = document.getElementById('fbPresenceGrid');
+      if (modalGrid) modalGrid.innerHTML = buildPresenceCardsHtml();
+    }
+
+    function triggerPartnerArrival(partnerRole) {
+      const partnerName = roleToName(partnerRole);
+      const partnerImg = partnerRole === 0 ? ASSETS.alexChibi : ASSETS.nuChibi;
+      const banner = document.getElementById('partnerArrivalBanner');
+      if (banner) {
+        if (MP.arrivalTimer) clearTimeout(MP.arrivalTimer);
+        banner.innerHTML = `
+          <div class="pixel-box rounded-xl px-4 py-2.5 flex items-center gap-3 arrival-banner-anim" style="background: linear-gradient(135deg, #fff5f8 0%, #ffe3ec 55%, #fff7e6 100%); box-shadow: 0 8px 24px rgba(184,59,101,0.32);">
+            <div class="relative shrink-0">
+              <img src="${partnerImg}" alt="${partnerName}" class="w-11 h-11 pixelated" />
+              <span class="heart-float absolute -top-2 -right-1 text-xs">💗</span>
+              <span class="heart-float absolute -top-1 -left-2 text-[10px]" style="animation-delay:.3s">✨</span>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-extrabold text-[#b83b65]">💗 ${partnerName} đã vào phòng!</div>
+              <div class="text-[11px] font-bold text-[#6b3a52]">✨ Your partner has arrived!</div>
+            </div>
+          </div>`;
+        banner.classList.remove('hidden');
+        MP.arrivalTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+        }, 4600);
+      }
+      addLog(`💗 ${partnerName} đã vào phòng chơi!`);
+      try {
+        SFX.tone(523.25, 0.1, 'triangle', 0.08);
+        setTimeout(() => SFX.tone(659.25, 0.1, 'triangle', 0.08), 110);
+        setTimeout(() => SFX.tone(783.99, 0.18, 'triangle', 0.09), 220);
+      } catch (e) {}
+      if (typeof confetti === 'function') {
+        try {
+          confetti({ particleCount: 45, spread: 60, origin: { y: 0.25 }, colors: ['#ff8fb1', '#ffd166', '#8ce0c0', '#ffffff'] });
+        } catch (e) {}
+      }
+    }
+
+    function applyPresenceSnapshot(rawPresence) {
+      const data = rawPresence && typeof rawPresence === 'object' ? rawPresence : {};
+      MP.presence = {
+        alex: data.alex || null,
+        nu: data.nu || null
+      };
+
+      const partnerKey = MP.role === 0 ? 'nu' : (MP.role === 1 ? 'alex' : null);
+      if (partnerKey) {
+        const partnerRole = partnerKey === 'alex' ? 0 : 1;
+        const partnerName = roleToName(partnerRole);
+        const nextStatus = MP.presence[partnerKey]?.status || null;
+        const prevStatus = MP.lastPartnerStatus;
+
+        if (!MP.presenceInitialized) {
+          MP.presenceInitialized = true;
+          MP.lastPartnerStatus = nextStatus;
+        } else if (nextStatus !== prevStatus) {
+          MP.lastPartnerStatus = nextStatus;
+          if (nextStatus === 'online' && prevStatus !== 'online') {
+            triggerPartnerArrival(partnerRole);
+          } else if (nextStatus === 'offline' && prevStatus === 'online') {
+            addLog(`⚪ ${partnerName} tạm mất kết nối.`);
+            toast(`⚪ ${partnerName} tạm offline (sẽ tự cập nhật khi vào lại).`, '#f3f4f6');
+          } else if (nextStatus === 'left' && prevStatus === 'online') {
+            addLog(`🚪 ${partnerName} đã rời phòng.`);
+            toast(`🚪 ${partnerName} đã rời phòng chơi.`, '#fef3c7');
+          }
+        }
+      }
+
+      renderPresenceUI();
+    }
+
+    function cleanupPresenceListeners() {
+      try {
+        if (MP.presenceConnRef && MP.presenceConnHandler) {
+          MP.presenceConnRef.off('value', MP.presenceConnHandler);
+        }
+        if (MP.presenceRoomRef && MP.presenceRoomHandler) {
+          MP.presenceRoomRef.off('value', MP.presenceRoomHandler);
+        }
+      } catch (e) {}
+      MP.presenceConnRef = null;
+      MP.presenceConnHandler = null;
+      MP.presenceRoomRef = null;
+      MP.presenceRoomHandler = null;
+      MP.myPresenceRef = null;
+    }
+
+    async function startRoomPresence(roomCode, role) {
+      cleanupPresenceListeners();
+      const roleKey = roleToKey(role);
+      if (!roomCode || !roleKey) return false;
+
+      MP.presenceInitialized = false;
+      MP.lastPartnerStatus = null;
+
+      if (!initFirebaseSdk()) {
+        // Offline / SDK-unavailable fallback: still show own status locally & fetch snapshot via REST
+        try {
+          const res = await firebaseRequest(`/loveopoly_rooms/${roomCode}/presence.json`);
+          if (res.ok) applyPresenceSnapshot(await res.json());
+        } catch (e) {}
+        return false;
+      }
+
+      try {
+        const db = window.firebase.database();
+        const serverTs = window.firebase.database.ServerValue.TIMESTAMP;
+        const myRef = db.ref(`/loveopoly_rooms/${roomCode}/presence/${roleKey}`);
+        const roomRef = db.ref(`/loveopoly_rooms/${roomCode}/presence`);
+        const connRef = db.ref('.info/connected');
+
+        MP.myPresenceRef = myRef;
+        MP.presenceRoomRef = roomRef;
+        MP.presenceConnRef = connRef;
+
+        const connHandler = (snap) => {
+          if (snap.val() !== true) {
+            MP.connected = false;
+            renderPresenceUI();
+            return;
+          }
+          MP.connected = true;
+          // Register automatic disconnect update FIRST so tab close / network drop flips to 'offline'
+          myRef.onDisconnect().update({
+            status: 'offline',
+            lastSeen: serverTs
+          }).then(() => {
+            return myRef.set({
+              role,
+              name: roleToName(role),
+              uid: MP.uid || null,
+              status: 'online',
+              joinedAt: serverTs,
+              lastSeen: serverTs
+            });
+          }).catch((e) => console.warn('Không thể ghi trạng thái presence:', e));
+          renderPresenceUI();
+        };
+
+        const roomHandler = (snap) => {
+          applyPresenceSnapshot(snap.val());
+        };
+
+        MP.presenceConnHandler = connHandler;
+        MP.presenceRoomHandler = roomHandler;
+
+        connRef.on('value', connHandler);
+        roomRef.on('value', roomHandler);
+        return true;
+      } catch (e) {
+        console.warn('Lỗi khởi tạo presence listener:', e);
+        return false;
+      }
+    }
+
+    async function leaveOnlineRoom() {
+      const code = MP.roomCode;
+      const roleKey = roleToKey(MP.role);
+      try {
+        if (MP.myPresenceRef) {
+          try { await MP.myPresenceRef.onDisconnect().cancel(); } catch (e) {}
+          try {
+            await MP.myPresenceRef.update({
+              status: 'left',
+              lastSeen: window.firebase.database.ServerValue.TIMESTAMP
+            });
+          } catch (e) {}
+        } else if (code && roleKey) {
+          try {
+            await firebaseRequest(`/loveopoly_rooms/${code}/presence/${roleKey}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: 'left', lastSeen: Date.now() })
+            });
+          } catch (e) {}
+        }
+      } finally {
+        cleanupPresenceListeners();
+        if (MP.stream) { MP.stream.close(); MP.stream = null; }
+        MP.connected = false;
+        MP.roomCode = '';
+        MP.role = null;
+        MP.presence = { alex: null, nu: null };
+        MP.presenceInitialized = false;
+        MP.lastPartnerStatus = null;
+        try { sessionStorage.removeItem('loveopoly_mp'); } catch (e) {}
+        renderPresenceUI();
+        updateHud();
+        toast('🚪 Bạn đã rời phòng Online.', '#fef3c7');
+      }
     }
 
     async function registerRoomMember(roomCode) {
@@ -661,23 +1039,18 @@
         });
         es.onopen = () => {
           MP.connected = true;
-          const pill = document.getElementById('onlineStatusPill');
-          if (pill) {
-            pill.classList.remove('hidden');
-            pill.textContent = `● PHÒNG ${MP.roomCode}`;
-          }
+          renderPresenceUI();
         };
         es.onerror = async () => {
-          const pill = document.getElementById('onlineStatusPill');
-          if (pill) pill.textContent = '○ MẤT KẾT NỐI';
-          // Re-authenticate and reopen the stream if the short-lived ID token expired.
+          MP.connected = false;
+          renderPresenceUI();
           if (MP.stream === es) {
             try {
               es.close();
               MP.stream = null;
               MP.idToken = null;
               await ensureFirebaseAuth(true);
-              setTimeout(() => { if (MP.roomCode && MP.connected) startRoomStream(); }, 1200);
+              setTimeout(() => { if (MP.roomCode) startRoomStream(); }, 1200);
             } catch (e) {}
           }
         };
@@ -688,10 +1061,23 @@
 
     function openOnlineModal() {
       MP.dbUrl = FIREBASE_DATABASE_URL;
+      const statusBox = MP.roomCode ? `
+        <div class="p-2.5 bg-[#dcfce7] border-2 border-[#16a34a] rounded-lg space-y-2">
+          <div class="text-center font-bold text-[#14532d]">
+            Đang ở phòng <b>${MP.roomCode}</b> — Vai trò: <b>${MP.role === 0 ? 'Alex (Host)' : 'Nu (Guest)'}</b>
+          </div>
+          <div id="fbPresenceGrid" class="grid grid-cols-2 gap-2">${buildPresenceCardsHtml()}</div>
+          <button id="fbLeaveBtn" type="button" class="pixel-btn btn-red w-full py-1.5 rounded text-xs">🚪 Rời phòng</button>
+        </div>` : `
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold text-[#5c3a4f]">Trạng thái người chơi:</div>
+          <div id="fbPresenceGrid" class="grid grid-cols-2 gap-2">${buildPresenceCardsHtml()}</div>
+        </div>`;
+
       showModal('🌐 Phòng Online (Firebase RTDB)', `
         <div class="space-y-3 text-xs">
           <div class="p-2.5 rounded bg-[#fff5f7] border-2 border-[#f0d8c8] text-[#5c3a4f] leading-relaxed">
-            Firebase đã được cấu hình sẵn. Alex tạo phòng rồi gửi <b>Mã phòng</b> cho Nu. Nu chỉ cần nhập mã này để tham gia.
+            Alex tạo phòng rồi gửi <b>Mã phòng</b> cho Nu. Khi Nu vào phòng, hệ thống sẽ tự báo real-time và hiển thị trạng thái <b>Online / Offline</b> của cả hai.
           </div>
           <div>
             <label class="font-bold block mb-1">Mã phòng (để trống khi Tạo mới):</label>
@@ -701,9 +1087,17 @@
             <button id="fbCreateBtn" type="button" class="pixel-btn btn-gold flex-1 py-2 rounded text-xs">➕ Tạo phòng (Alex)</button>
             <button id="fbJoinBtn" type="button" class="pixel-btn btn-mint flex-1 py-2 rounded text-xs">🔗 Vào phòng (Nu)</button>
           </div>
-          ${MP.connected ? `<div class="p-2 bg-[#dcfce7] border-2 border-[#16a34a] rounded text-center font-bold">Đang kết nối phòng <b>${MP.roomCode}</b> — Vai trò: <b>${MP.role === 0 ? 'Alex' : 'Nu'}</b></div>` : ''}
+          ${statusBox}
         </div>
       `);
+
+      const leaveBtn = document.getElementById('fbLeaveBtn');
+      if (leaveBtn) {
+        leaveBtn.onclick = async () => {
+          await leaveOnlineRoom();
+          openOnlineModal();
+        };
+      }
 
       document.getElementById('fbCreateBtn').onclick = async () => {
         const enteredCode = document.getElementById('fbCodeInput').value.trim().toUpperCase();
@@ -740,9 +1134,11 @@
           }
           saveMpCfg();
           await startRoomStream();
+          await startRoomPresence(code, 0);
+          renderPresenceUI();
           closeModal();
           enterGameView();
-          toast(`Đã tạo phòng ${code}! Gửi mã cho Nu nhé!`, '#dcfce7');
+          toast(`Đã tạo phòng ${code}! Đang chờ Nu vào phòng...`, '#dcfce7');
         } catch (e) {
           MP.connected = false;
           toast(e.message || 'Không thể tạo phòng Firebase.', '#fee2e2');
@@ -777,10 +1173,13 @@
           visualPos[0].pos = state.players[0].pos;
           visualPos[1].pos = state.players[1].pos;
           await startRoomStream();
+          await startRoomPresence(code, 1);
+          renderPresenceUI();
           closeModal();
           enterGameView();
           toast(`Đã vào phòng ${code} với vai trò Nu!`, '#dcfce7');
         } catch (e) {
+          MP.connected = false;
           toast(e.message || 'Không kết nối được Firebase.', '#fee2e2');
         }
       };
@@ -2382,8 +2781,12 @@
         state.phase = state.activeEvent ? 'event' : 'done';
       }
       if (state.started) document.getElementById('continueBtn').classList.remove('hidden');
-      if (MP.dbUrl && MP.roomCode) {
-        ensureFirebaseAuth().then(() => startRoomStream()).catch((e) => {
+      if (MP.dbUrl && MP.roomCode && (MP.role === 0 || MP.role === 1)) {
+        ensureFirebaseAuth().then(async () => {
+          await startRoomStream();
+          await startRoomPresence(MP.roomCode, MP.role);
+          renderPresenceUI();
+        }).catch((e) => {
           console.warn('Không thể khôi phục phiên LOVEOPOLY:', e);
         });
       }
