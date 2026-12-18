@@ -177,7 +177,7 @@
 <body class="flex flex-col">
 
   <!-- ==================== OPENING SCREEN ==================== -->
-  <div id="openingScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background: radial-gradient(circle at 50% 42%, #3a4572 0%, #262e4f 58%, #181d34 100%);">
+  <div id="openingScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto" style="z-index: 40; background: radial-gradient(circle at 50% 42%, #3a4572 0%, #262e4f 58%, #181d34 100%);">
     <div class="pixel-box rounded-xl max-w-lg w-full p-5 sm:p-6 text-center">
       <div class="inline-block px-3 py-1 mb-2 rounded-full bg-[#ffe3ec] border-2 border-[#3d243b] text-[10px] font-extrabold tracking-wide text-[#b83b65]">
         🎄 GIÁNG SINH · CTXH FTU2 × ĐÀ LẠT × CẦU BA SON 🎄
@@ -324,7 +324,7 @@
   </main>
 
   <!-- ==================== UNIVERSAL MODAL ==================== -->
-  <div id="modalBackdrop" class="hidden fixed inset-0 z-40 bg-[#21152b]/70 backdrop-blur-[2px] flex items-center justify-center p-3">
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-[60] bg-[#21152b]/70 backdrop-blur-[2px] flex items-center justify-center p-3" style="z-index: 60;">
     <div class="pixel-box rounded-xl max-w-lg w-full max-h-[86dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-2.5 bg-[#ffe3ec] border-b-3 border-[#3d243b]">
         <h2 id="modalTitle" class="text-sm font-extrabold text-[#361d2f]">Thông báo</h2>
@@ -335,7 +335,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toastWrap" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 items-center"></div>
+  <div id="toastWrap" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-1.5 items-center" style="z-index: 70;"></div>
 
   <script>
     // ==================== UPLOADED ASSETS & PRIORITIZED PHOTOS ====================
@@ -472,44 +472,23 @@
     ];
 
     // ==================== REAL FIREBASE RTDB MULTIPLAYER ====================
-    // Firebase project configuration.
-    // Replace the placeholder below with the Web API Key from Firebase Console > Project settings > General > Web app.
-    const FIREBASE_DATABASE_URL = 'https://loveopoly-76549-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const FIREBASE_API_KEY = 'AIzaSyDmZTQ4U5nLQQOKJixqt_dl5uHMHimKJSM';
-
     const MP = {
-      dbUrl: FIREBASE_DATABASE_URL,
+      dbUrl: '',
       roomCode: '',
       role: null, // 0 = Alex (Host), 1 = Nu (Guest)
       connected: false,
-      stream: null,
-      idToken: null,
-      refreshToken: null,
-      uid: null,
-      authPromise: null
+      stream: null
     };
 
     function saveMpCfg() {
-      try {
-        sessionStorage.setItem('loveopoly_mp', JSON.stringify({
-          roomCode: MP.roomCode,
-          role: MP.role,
-          refreshToken: MP.refreshToken
-        }));
-      } catch (e) {}
+      try { sessionStorage.setItem('loveopoly_mp', JSON.stringify({ dbUrl: MP.dbUrl, roomCode: MP.roomCode, role: MP.role })); } catch (e) {}
     }
-
     function loadMpCfg() {
-      MP.dbUrl = FIREBASE_DATABASE_URL;
       try {
         const raw = sessionStorage.getItem('loveopoly_mp');
         if (raw) {
           const c = JSON.parse(raw);
-          if (c.roomCode) {
-            MP.roomCode = c.roomCode;
-            MP.role = c.role;
-            MP.refreshToken = c.refreshToken || null;
-          }
+          if (c.dbUrl && c.roomCode) { MP.dbUrl = c.dbUrl; MP.roomCode = c.roomCode; MP.role = c.role; }
         }
       } catch (e) {}
     }
@@ -518,120 +497,30 @@
       return (url || '').trim().replace(/\/+$/, '');
     }
 
-    async function firebaseAuthRequest(endpoint, body) {
-      if (!FIREBASE_API_KEY || FIREBASE_API_KEY === 'PASTE_YOUR_FIREBASE_WEB_API_KEY_HERE') {
-        throw new Error('Chưa thêm Firebase Web API Key vào index.html.');
-      }
-      const response = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.error?.message || `Firebase Authentication lỗi HTTP ${response.status}`);
-      }
-      return result;
-    }
-
-    async function ensureFirebaseAuth(forceRefresh = false) {
-      if (!forceRefresh && MP.idToken) return MP.idToken;
-      if (MP.authPromise) return MP.authPromise;
-
-      MP.authPromise = (async () => {
-        try {
-          let result;
-          if (MP.refreshToken) {
-            try {
-              const response = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                  grant_type: 'refresh_token',
-                  refresh_token: MP.refreshToken
-                })
-              });
-              result = await response.json().catch(() => ({}));
-              if (!response.ok) throw new Error(result.error?.message || 'Không làm mới được phiên đăng nhập.');
-              MP.idToken = result.id_token;
-              MP.refreshToken = result.refresh_token || MP.refreshToken;
-              MP.uid = result.user_id || MP.uid;
-            } catch (refreshError) {
-              MP.idToken = null;
-              MP.refreshToken = null;
-            }
-          }
-
-          if (!MP.idToken) {
-            result = await firebaseAuthRequest('accounts:signUp', {
-              returnSecureToken: true
-            });
-            MP.idToken = result.idToken;
-            MP.refreshToken = result.refreshToken;
-            MP.uid = result.localId;
-          }
-
-          if (!MP.idToken || !MP.uid) throw new Error('Firebase không trả về thông tin đăng nhập hợp lệ.');
-          saveMpCfg();
-          return MP.idToken;
-        } finally {
-          MP.authPromise = null;
-        }
-      })();
-
-      return MP.authPromise;
-    }
-
-    async function firebaseRequest(path, options = {}) {
-      const token = await ensureFirebaseAuth();
-      const separator = path.includes('?') ? '&' : '?';
-      const url = `${MP.dbUrl}${path}${separator}auth=${encodeURIComponent(token)}`;
-      let response = await fetch(url, options);
-
-      if (response.status === 401 || response.status === 403) {
-        MP.idToken = null;
-        await ensureFirebaseAuth(true);
-        const retryToken = MP.idToken;
-        response = await fetch(`${MP.dbUrl}${path}${separator}auth=${encodeURIComponent(retryToken)}`, options);
-      }
-      return response;
-    }
-
-    async function registerRoomMember(roomCode) {
-      const response = await firebaseRequest(`/loveopoly_rooms/${roomCode}/members/${MP.uid}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: 'true'
-      });
-      if (!response.ok) throw new Error(`Không thể tham gia phòng (HTTP ${response.status}).`);
-      return true;
-    }
-
     async function pushRoomState() {
-      if (!MP.connected || !MP.dbUrl || !MP.roomCode) return false;
+      if (!MP.dbUrl || !MP.roomCode) return false;
       state.updatedAt = Date.now();
       try {
-        const res = await firebaseRequest(`/loveopoly_rooms/${MP.roomCode}/state.json`, {
+        const res = await fetch(`${MP.dbUrl}/loveopoly_rooms/${MP.roomCode}/state.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(state)
         });
         if (!res.ok) {
-          toast(`Firebase từ chối ghi dữ liệu (HTTP ${res.status}). Kiểm tra Authentication và Rules.`, '#fee2e2');
+          toast(`Lỗi Firebase (${res.status}): kiểm tra Rules / URL!`, '#fee2e2');
           return false;
         }
         return true;
       } catch (e) {
-        toast(e.message || 'Không kết nối được Firebase.', '#fee2e2');
+        toast('Lỗi kết nối Firebase!', '#fee2e2');
         return false;
       }
     }
 
-    async function startRoomStream() {
+    function startRoomStream() {
       if (MP.stream) { MP.stream.close(); MP.stream = null; }
+      const url = `${MP.dbUrl}/loveopoly_rooms/${MP.roomCode}/state.json`;
       try {
-        const token = await ensureFirebaseAuth();
-        const url = `${MP.dbUrl}/loveopoly_rooms/${MP.roomCode}/state.json?auth=${encodeURIComponent(token)}`;
         const es = new EventSource(url);
         MP.stream = es;
         es.addEventListener('put', (ev) => {
@@ -661,41 +550,31 @@
         });
         es.onopen = () => {
           MP.connected = true;
-          const pill = document.getElementById('onlineStatusPill');
-          if (pill) {
-            pill.classList.remove('hidden');
-            pill.textContent = `● PHÒNG ${MP.roomCode}`;
-          }
+          document.getElementById('onlineStatusPill').classList.remove('hidden');
+          document.getElementById('onlineStatusPill').textContent = `● PHÒNG ${MP.roomCode}`;
         };
-        es.onerror = async () => {
-          const pill = document.getElementById('onlineStatusPill');
-          if (pill) pill.textContent = '○ MẤT KẾT NỐI';
-          // Re-authenticate and reopen the stream if the short-lived ID token expired.
-          if (MP.stream === es) {
-            try {
-              es.close();
-              MP.stream = null;
-              MP.idToken = null;
-              await ensureFirebaseAuth(true);
-              setTimeout(() => { if (MP.roomCode && MP.connected) startRoomStream(); }, 1200);
-            } catch (e) {}
-          }
+        es.onerror = () => {
+          document.getElementById('onlineStatusPill').textContent = `○ MẤT KẾT NỐI`;
         };
       } catch (e) {
-        toast(e.message || 'Không thể mở kết nối realtime Firebase.', '#fee2e2');
+        toast('Trình duyệt không hỗ trợ EventSource', '#fee2e2');
       }
     }
 
     function openOnlineModal() {
-      MP.dbUrl = FIREBASE_DATABASE_URL;
+      const savedUrl = MP.dbUrl || '';
       showModal('🌐 Phòng Online (Firebase RTDB)', `
         <div class="space-y-3 text-xs">
           <div class="p-2.5 rounded bg-[#fff5f7] border-2 border-[#f0d8c8] text-[#5c3a4f] leading-relaxed">
-            Firebase đã được cấu hình sẵn. Alex tạo phòng rồi gửi <b>Mã phòng</b> cho Nu. Nu chỉ cần nhập mã này để tham gia.
+            Để chơi trên <b>2 thiết bị khác nhau</b> theo thời gian thực (không dùng localStorage giả lập), nhập <b>Firebase Realtime Database URL</b> của bạn (chế độ test rules hoặc rules cho phép <code>/loveopoly_rooms</code>).
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Firebase RTDB URL:</label>
+            <input id="fbUrlInput" type="text" value="${savedUrl}" placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full border-2 border-[#3d243b] rounded px-2.5 py-1.5" />
           </div>
           <div>
             <label class="font-bold block mb-1">Mã phòng (để trống khi Tạo mới):</label>
-            <input id="fbCodeInput" type="text" value="${MP.roomCode || ''}" placeholder="VD: LOVE2026" class="w-full border-2 border-[#3d243b] rounded px-2.5 py-1.5 uppercase" maxlength="8" autocomplete="off" />
+            <input id="fbCodeInput" type="text" value="${MP.roomCode || ''}" placeholder="VD: LOVE1" class="w-full border-2 border-[#3d243b] rounded px-2.5 py-1.5 uppercase" maxlength="8" />
           </div>
           <div class="flex gap-2 flex-wrap">
             <button id="fbCreateBtn" type="button" class="pixel-btn btn-gold flex-1 py-2 rounded text-xs">➕ Tạo phòng (Alex)</button>
@@ -706,82 +585,41 @@
       `);
 
       document.getElementById('fbCreateBtn').onclick = async () => {
-        const enteredCode = document.getElementById('fbCodeInput').value.trim().toUpperCase();
-        const code = enteredCode || Math.random().toString(36).slice(2, 10).toUpperCase();
-        if (!/^[A-Z0-9]{6,8}$/.test(code)) {
-          toast('Mã phòng cần có 6–8 chữ cái hoặc chữ số.', '#fee2e2');
-          return;
-        }
-        try {
-          MP.dbUrl = FIREBASE_DATABASE_URL;
-          await ensureFirebaseAuth();
-
-          // Never overwrite an existing room when a manually entered code is reused.
-          const existingResponse = await firebaseRequest(`/loveopoly_rooms/${code}/state.json`);
-          if (!existingResponse.ok) {
-            throw new Error(`Không thể kiểm tra mã phòng (HTTP ${existingResponse.status}).`);
-          }
-          const existingRoom = await existingResponse.json();
-          if (existingRoom) {
-            toast(`Mã ${code} đã được sử dụng. Hãy chọn mã khác hoặc vào phòng đó.`, '#fee2e2');
-            return;
-          }
-
-          MP.roomCode = code;
-          MP.role = 0;
-          await registerRoomMember(code);
-          MP.connected = true;
-          state = freshState();
-          state.started = true;
-          const saved = await pushRoomState();
-          if (!saved) {
-            MP.connected = false;
-            return;
-          }
-          saveMpCfg();
-          await startRoomStream();
-          closeModal();
-          enterGameView();
-          toast(`Đã tạo phòng ${code}! Gửi mã cho Nu nhé!`, '#dcfce7');
-        } catch (e) {
-          MP.connected = false;
-          toast(e.message || 'Không thể tạo phòng Firebase.', '#fee2e2');
-        }
+        const url = normalizeDbUrl(document.getElementById('fbUrlInput').value);
+        if (!url.startsWith('https://')) { toast('Nhập Firebase URL hợp lệ (https://...)', '#fee2e2'); return; }
+        const code = (document.getElementById('fbCodeInput').value.trim().toUpperCase()) || Math.random().toString(36).slice(2, 7).toUpperCase();
+        MP.dbUrl = url; MP.roomCode = code; MP.role = 0; MP.connected = false;
+        state = freshState(); state.started = true;
+        const ok = await pushRoomState();
+        if (!ok) return;
+        MP.connected = true;
+        saveMpCfg();
+        startRoomStream();
+        closeModal();
+        enterGameView();
+        toast(`Đã tạo phòng ${code}! Gửi mã cho Nu nhé!`, '#dcfce7');
       };
 
       document.getElementById('fbJoinBtn').onclick = async () => {
+        const url = normalizeDbUrl(document.getElementById('fbUrlInput').value);
         const code = document.getElementById('fbCodeInput').value.trim().toUpperCase();
-        if (!/^[A-Z0-9]{6,8}$/.test(code)) {
-          toast('Nhập mã phòng gồm 6–8 chữ cái hoặc chữ số.', '#fee2e2');
-          return;
-        }
+        if (!url.startsWith('https://') || !code) { toast('Cần cả Firebase URL và mã phòng!', '#fee2e2'); return; }
         try {
-          MP.dbUrl = FIREBASE_DATABASE_URL;
-          await ensureFirebaseAuth();
-          const readResponse = await firebaseRequest(`/loveopoly_rooms/${code}/state.json`);
-          if (!readResponse.ok) {
-            toast(`Firebase từ chối đọc dữ liệu (HTTP ${readResponse.status}). Kiểm tra Rules.`, '#fee2e2');
-            return;
-          }
-          const data = await readResponse.json();
-          if (!data) {
-            toast('Không tìm thấy phòng ' + code, '#fee2e2');
-            return;
-          }
-          MP.roomCode = code;
-          MP.role = 1;
-          await registerRoomMember(code);
-          MP.connected = true;
+          const res = await fetch(`${url}/loveopoly_rooms/${code}/state.json`);
+          if (!res.ok) { toast(`Lỗi Firebase (${res.status}): kiểm tra Rules / URL!`, '#fee2e2'); return; }
+          const data = await res.json();
+          if (!data) { toast('Không tìm thấy phòng ' + code, '#fee2e2'); return; }
+          MP.dbUrl = url; MP.roomCode = code; MP.role = 1; MP.connected = true;
           saveMpCfg();
           state = { ...freshState(), ...data };
           visualPos[0].pos = state.players[0].pos;
           visualPos[1].pos = state.players[1].pos;
-          await startRoomStream();
+          startRoomStream();
           closeModal();
           enterGameView();
           toast(`Đã vào phòng ${code} với vai trò Nu!`, '#dcfce7');
         } catch (e) {
-          toast(e.message || 'Không kết nối được Firebase.', '#fee2e2');
+          toast('Không kết nối được Firebase!', '#fee2e2');
         }
       };
     }
@@ -2382,11 +2220,7 @@
         state.phase = state.activeEvent ? 'event' : 'done';
       }
       if (state.started) document.getElementById('continueBtn').classList.remove('hidden');
-      if (MP.dbUrl && MP.roomCode) {
-        ensureFirebaseAuth().then(() => startRoomStream()).catch((e) => {
-          console.warn('Không thể khôi phục phiên LOVEOPOLY:', e);
-        });
-      }
+      if (MP.dbUrl && MP.roomCode) startRoomStream();
 
       document.getElementById('startNewBtn').onclick = () => { state = freshState(); state.started = true; visualPos[0].pos = 0; visualPos[1].pos = 0; saveGame(); enterGameView(); SFX.click(); };
       document.getElementById('continueBtn').onclick = () => { enterGameView(); SFX.click(); };
