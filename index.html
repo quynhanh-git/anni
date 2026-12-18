@@ -213,6 +213,90 @@
     .presence-offline { background: #f3f4f6; color: #4b5563; }
     .presence-left    { background: #fef3c7; color: #92400e; }
     .presence-waiting { background: #f3e8ff; color: #6b21a8; }
+
+    /* ==================== ALEX AI SPEECH BUBBLE ==================== */
+    @keyframes bubbleIn {
+      0%   { transform: translateY(-8px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .alex-bubble-anim {
+      animation: bubbleIn 0.26s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    #alexSpeechBubble {
+      position: fixed;
+      top: 68px;
+      left: 12px;
+      max-width: min(340px, calc(100vw - 24px));
+      z-index: 68;
+      pointer-events: none;
+    }
+    #alexSpeechBubble .bubble-body {
+      position: relative;
+      background: linear-gradient(135deg, #fffdf6 0%, #ffeec2 100%);
+      border: 3.5px solid #3d243b;
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #3d243b, 0 10px 26px rgba(24, 15, 35, 0.34), 0 0 0 3px rgba(255, 209, 102, 0.65);
+      padding: 10px 14px;
+      color: #2d142c;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+    #alexSpeechBubble .bubble-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid #3d243b;
+      background: #fff5f8;
+      padding: 2px;
+      box-shadow: 0 2px 0 rgba(61, 36, 59, 0.25);
+    }
+    #alexSpeechBubble .bubble-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #b83b65;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    #alexSpeechBubble .bubble-text {
+      display: block;
+      color: #2d142c;
+    }
+    #alexSpeechBubble .bubble-body::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 22px;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 11px solid #3d243b;
+    }
+    #alexSpeechBubble .bubble-body::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 24px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 8px solid #fff8e2;
+    }
+    @media (max-width: 640px) {
+      #alexSpeechBubble {
+        max-width: min(300px, calc(100vw - 20px));
+      }
+      #alexSpeechBubble .bubble-body {
+        padding: 8px 11px;
+        font-size: 12.5px;
+      }
+      #alexSpeechBubble .bubble-avatar {
+        width: 30px;
+        height: 30px;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col">
@@ -242,8 +326,11 @@
       </div>
 
       <div class="flex flex-wrap justify-center gap-2 mb-3">
-        <button id="startNewBtn" type="button" class="pixel-btn btn-gold px-5 py-2.5 rounded-lg text-xs sm:text-sm">
-          🎲 CHƠI CÙNG MÁY
+        <button id="startAiBtn" type="button" class="pixel-btn btn-gold px-5 py-2.5 rounded-lg text-xs sm:text-sm">
+          🤖 CHƠI VỚI ALEX AI
+        </button>
+        <button id="startNewBtn" type="button" class="pixel-btn btn-mint px-4 py-2.5 rounded-lg text-xs sm:text-sm">
+          🎲 2 NGƯỜI CÙNG MÁY
         </button>
         <button id="openOnlineSetupBtn" type="button" class="pixel-btn btn-lav px-4 py-2.5 rounded-lg text-xs sm:text-sm">
           🌐 PHÒNG ONLINE
@@ -271,7 +358,7 @@
       <div id="pCard0" class="flex items-center gap-1.5 px-2 py-1 rounded-lg border-2 border-[#3d243b] bg-[#e6f3ff]">
         <img src="data:image/png;base64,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" alt="Alex" class="w-8 h-8 pixelated" />
         <div class="leading-tight">
-          <div class="flex items-center gap-1 text-[11px] font-extrabold text-[#1e4e8c]"><span>Alex <span id="pBadge0" class="text-[9px]"></span></span><span id="pPresence0" class="presence-pill presence-waiting hidden">● Chờ</span></div>
+          <div class="flex items-center gap-1 text-[11px] font-extrabold text-[#1e4e8c]"><span>Alex <span id="pBadge0" class="text-[9px]"></span></span><span id="alexAiTag" class="hidden px-1 py-[1px] rounded bg-[#ffd166] border border-[#3d243b] text-[7px] font-extrabold text-[#361d2f]">AI</span><span id="pPresence0" class="presence-pill presence-waiting hidden">● Chờ</span></div>
           <div id="pMoney0" class="pixel-font text-[9px] text-[#361d2f]">1500k</div>
           <div id="pPairs0" class="flex items-center gap-0.5 text-[9px] font-extrabold text-[#1e4e8c]">Cặp: 0/3</div>
         </div>
@@ -380,6 +467,9 @@
 
   <!-- Partner Arrival Notification Banner (non-blocking) -->
   <div id="partnerArrivalBanner" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-[75]" style="z-index: 75; pointer-events: none;"></div>
+
+  <!-- Alex AI Speech Bubble (Local Bot mode only, non-blocking) -->
+  <div id="alexSpeechBubble" class="hidden" style="z-index: 68; pointer-events: none;"></div>
 
   <script>
     // ==================== UPLOADED ASSETS & PRIORITIZED PHOTOS ====================
@@ -1126,6 +1216,7 @@
           await registerRoomMember(code);
           MP.connected = true;
           state = freshState();
+          state.aiMode = false;
           state.started = true;
           const saved = await pushRoomState();
           if (!saved) {
@@ -1169,7 +1260,7 @@
           await registerRoomMember(code);
           MP.connected = true;
           saveMpCfg();
-          state = { ...freshState(), ...data };
+          state = { ...freshState(), ...data, aiMode: false };
           visualPos[0].pos = state.players[0].pos;
           visualPos[1].pos = state.players[1].pos;
           await startRoomStream();
@@ -1189,6 +1280,7 @@
     const SAVE_KEY = 'loveopoly_3d_pixel_v2';
     const freshState = () => ({
       started: false,
+      aiMode: false,
       view3d: true,
       turn: 0,
       phase: 'roll', // 'roll' | 'rolling' | 'moving' | 'event' | 'done' | 'gameover'
@@ -1265,7 +1357,9 @@
     }
 
     function canActNow() {
-      return !MP.connected || MP.role === state.turn;
+      if (MP.connected) return MP.role === state.turn;
+      if (state.aiMode && state.turn === 0) return false;
+      return true;
     }
 
     function updateHud() {
@@ -1291,6 +1385,8 @@
       if (totBadge) totBadge.textContent = `=${(state.dice[0] || 0) + (state.dice[1] || 0)}`;
       document.getElementById('toggleViewBtn').textContent = state.view3d ? '🌐 3D' : '🗺️ 2D';
       document.getElementById('toggleSoundBtn').textContent = SFX.on ? '🔊' : '🔇';
+      const aiTag = document.getElementById('alexAiTag');
+      if (aiTag) aiTag.classList.toggle('hidden', !isLocalBotActive());
 
       document.getElementById('turnText').textContent = state.phase === 'gameover' ? 'KẾT THÚC!' : `Lượt của ${cur.name}`;
       document.getElementById('turnText').style.color = cur.id === 0 ? '#1e4e8c' : '#b83280';
@@ -1329,7 +1425,7 @@
       document.getElementById('modalCloseBtn').classList.toggle('hidden', !allowClose);
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
-    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    function closeModal() { if (typeof AlexAI !== 'undefined' && AlexAI.cancelAuction) AlexAI.cancelAuction(); document.getElementById('modalBackdrop').classList.add('hidden'); }
 
     // ==================== TILE INSPECTOR ====================
     function openTileInspector(tileId) {
@@ -1369,6 +1465,915 @@
       }
     }
 
+
+    // ==================== CENTRALIZED ALEX AI DIALOGUE DATABASE (USER PROVIDED — VERBATIM) ====================
+    // Do NOT rewrite, polish, translate, or alter any Vietnamese phrase, emoji, slang, punctuation, or typo.
+    const ALEX_AI_DIALOGUE_DB = [
+  {
+    "event": "game_start",
+    "name": "Bắt đầu ván đấu",
+    "dialogues": [
+      "Mấy con gà mà đòi win 😎",
+      "Thua ván trước cay quá nên chơi lại chứ gì 😏😏"
+    ]
+  },
+  {
+    "event": "turn_start",
+    "name": "Đến lượt Alex",
+    "dialogues": [
+      "Tránh đường cho zai đẹp đi qua 😎",
+      "Win là dễ "
+    ]
+  },
+  {
+    "event": "thinking",
+    "name": "Đang suy nghĩ",
+    "dialogues": [
+      "Nên mua nguyên bàn cờ không nhủy",
+      "Gem là dễ"
+    ]
+  },
+  {
+    "event": "rolling_dice",
+    "name": "Tung xúc xắc",
+    "dialogues": [
+      "Xem người ta đổ đôi nè cu",
+      "Win lun ne cuuuuuuu"
+    ]
+  },
+  {
+    "event": "moving",
+    "name": "Di chuyển",
+    "dialogues": [
+      "QA chu che thía",
+      "Nhảy nhảy"
+    ]
+  },
+  {
+    "event": "land_unowned",
+    "name": "Gặp đất chưa có chủ",
+    "dialogues": [
+      "NGOL LUN",
+      "MUA MUA MUA"
+    ]
+  },
+  {
+    "event": "buy_property",
+    "name": "Quyết định mua đất",
+    "dialogues": [
+      "HEHEHEHE",
+      "MLEM MLEM"
+    ]
+  },
+  {
+    "event": "decline_property",
+    "name": "Từ chối mua đất",
+    "dialogues": [
+      "Để giành xiền mua lẩu",
+      "Nghèo ròi"
+    ]
+  },
+  {
+    "event": "complete_set",
+    "name": "Hoàn thành bộ màu",
+    "dialogues": [
+      "NU GÀAAAAAAAA",
+      "LIU LIU HAHAHAHA"
+    ]
+  },
+  {
+    "event": "opponent_complete_set",
+    "name": "Nu hoàn thành bộ màu",
+    "dialogues": [
+      "ĂN MAY THOI NÍ",
+      "Tui nhường em đó"
+    ]
+  },
+  {
+    "event": "build_house",
+    "name": "Xây nhà",
+    "dialogues": [
+      "Xây xây",
+      ""
+    ]
+  },
+  {
+    "event": "upgrade_hotel",
+    "name": "Nâng cấp khách sạn",
+    "dialogues": [
+      "HEHEHEHE",
+      ""
+    ]
+  },
+  {
+    "event": "mortgage",
+    "name": "Thế chấp tài sản",
+    "dialogues": [
+      ":(((",
+      "CÚ BÉ"
+    ]
+  },
+  {
+    "event": "unmortgage",
+    "name": "Chuộc lại tài sản",
+    "dialogues": [
+      "HEHEHE",
+      ""
+    ]
+  },
+  {
+    "event": "pay_rent",
+    "name": "Trả tiền thuê",
+    "dialogues": [
+      "CAY THẾ NHÌ",
+      "TRẢ TÌN CHO NGTAAA"
+    ]
+  },
+  {
+    "event": "receive_rent",
+    "name": "Thu tiền thuê",
+    "dialogues": [
+      "HÁ HÁ HÁ",
+      "Sao mà thoát được"
+    ]
+  },
+  {
+    "event": "earn_money",
+    "name": "Nhận tiền",
+    "dialogues": [
+      "XIN NHÁ",
+      "MLEMMM"
+    ]
+  },
+  {
+    "event": "lose_money",
+    "name": "Mất tiền",
+    "dialogues": [
+      ":(((((",
+      "CHẠ THƯƠNG BÉ"
+    ]
+  },
+  {
+    "event": "low_money",
+    "name": "Sắp cạn tiền",
+    "dialogues": [
+      "CÚ BÉEEEEEEE",
+      "TRẢ TÌN LẠI CHO NGTAAA"
+    ]
+  },
+  {
+    "event": "rich",
+    "name": "Có nhiều tiền",
+    "dialogues": [
+      "NU GÀAAAAAAAA",
+      "CỤC TA CỤC TÁC"
+    ]
+  },
+  {
+    "event": "auction_start",
+    "name": "Bắt đầu đấu giá",
+    "dialogues": [
+      "I GA CHỖ KHÁC",
+      ""
+    ]
+  },
+  {
+    "event": "auction_win",
+    "name": "Thắng đấu giá",
+    "dialogues": [
+      "LIU LIU",
+      ""
+    ]
+  },
+  {
+    "event": "auction_lose",
+    "name": "Thua đấu giá",
+    "dialogues": [
+      "CHO LUN ĐÓ",
+      ""
+    ]
+  },
+  {
+    "event": "opponent_rich",
+    "name": "Nu giàu lên",
+    "dialogues": [
+      "ĐỂ GÒI COI",
+      ""
+    ]
+  },
+  {
+    "event": "chance_good",
+    "name": "Thẻ Cơ hội có lợi",
+    "dialogues": [
+      "Ngol",
+      ""
+    ]
+  },
+  {
+    "event": "chance_bad",
+    "name": "Thẻ Cơ hội bất lợi",
+    "dialogues": [
+      "Wtf",
+      ""
+    ]
+  },
+  {
+    "event": "chance_move",
+    "name": "Thẻ yêu cầu di chuyển",
+    "dialogues": [
+      "Jztr",
+      ""
+    ]
+  },
+  {
+    "event": "minigame_start",
+    "name": "Bắt đầu minigame",
+    "dialogues": [
+      "Mlem",
+      ""
+    ]
+  },
+  {
+    "event": "minigame_win",
+    "name": "Thắng minigame",
+    "dialogues": [
+      "HÁ HÁ",
+      ""
+    ]
+  },
+  {
+    "event": "minigame_lose",
+    "name": "Thua minigame",
+    "dialogues": [
+      "MÉ ;(",
+      ""
+    ]
+  },
+  {
+    "event": "go_to_jail",
+    "name": "Vào tù",
+    "dialogues": [
+      "!?!??!?!?",
+      ""
+    ]
+  },
+  {
+    "event": "jail_decision",
+    "name": "Quyết định ra tù",
+    "dialogues": [
+      "Uhhh",
+      ""
+    ]
+  },
+  {
+    "event": "leave_jail",
+    "name": "Ra tù",
+    "dialogues": [
+      "Here we go again boizz",
+      ""
+    ]
+  },
+  {
+    "event": "free_parking",
+    "name": "Đỗ xe miễn phí",
+    "dialogues": [
+      "Mlemmm",
+      ""
+    ]
+  },
+  {
+    "event": "near_win",
+    "name": "Sắp chiến thắng",
+    "dialogues": [
+      "Con gà nu sắp thua ròi",
+      ""
+    ]
+  },
+  {
+    "event": "near_lose",
+    "name": "Sắp phá sản",
+    "dialogues": [
+      "Vl, CÚ BÉ HUHUHU",
+      "AI CHO MÀ WINNN"
+    ]
+  },
+  {
+    "event": "bankrupt_ai",
+    "name": "Alex phá sản",
+    "dialogues": [
+      "Tui nhường em thôi đó",
+      "Gem lỗi"
+    ]
+  },
+  {
+    "event": "bankrupt_human",
+    "name": "Nu phá sản",
+    "dialogues": [
+      "BLEH BLEHHHHHHHH ",
+      "GÀ VI CI EO"
+    ]
+  },
+  {
+    "event": "ai_win",
+    "name": "Alex chiến thắng",
+    "dialogues": [
+      "HAHAHAHA",
+      "Đẳng cấp là mãi mãi mà b"
+    ]
+  },
+  {
+    "event": "human_win",
+    "name": "Nu chiến thắng",
+    "dialogues": [
+      "Gem xàm",
+      ""
+    ]
+  },
+  {
+    "event": "draw_or_end",
+    "name": "Kết thúc ván đấu",
+    "dialogues": [
+      "Bye à",
+      ""
+    ]
+  },
+  {
+    "event": "nu_turn_start",
+    "name": "Đến lượt Nu",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_rolling_dice",
+    "name": "Nu tung xúc xắc",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_moving",
+    "name": "Nu di chuyển",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_landed",
+    "name": "Nu đáp ô",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_buy_property",
+    "name": "Nu mua đất",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_decline_property",
+    "name": "Nu bỏ qua mua đất",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_build_house",
+    "name": "Nu xây nhà",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_upgrade_hotel",
+    "name": "Nu nâng cấp khách sạn",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_mortgage",
+    "name": "Nu thế chấp đất",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_unmortgage",
+    "name": "Nu chuộc đất thế chấp",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_win_auction",
+    "name": "Nu thắng đấu giá",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_pay_rent",
+    "name": "Nu trả tiền thuê",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_collect_rent",
+    "name": "Nu thu tiền thuê",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_enter_jail",
+    "name": "Nu vào tù",
+    "dialogues": [
+      "",
+      ""
+    ]
+  },
+  {
+    "event": "nu_escape_jail",
+    "name": "Nu ra tù",
+    "dialogues": [
+      "",
+      ""
+    ]
+  }
+];
+
+    function isLocalBotActive() {
+      return Boolean(state && state.aiMode && !MP.connected && !MP.roomCode);
+    }
+
+    // ==================== CENTRALIZED GAMEPLAY & AI TIMING CONFIG ====================
+    // Adjust values here to tune pacing without touching game logic or Firebase sync.
+    const GAME_TIMING = {
+      // Character movement (shared by 2D and 3D renderers)
+      MOVE_TILE_MS: 400,                  // ~350–450 ms per tile with smooth easing
+      MOVE_HOP_HEIGHT: 26,                // hop arc height (px) per tile step
+      LANDING_DELAY_MS: 1000,             // pause after reaching final tile before resolving event
+
+      // AI turn & event pacing (Local Bot mode ONLY — never delays Firebase sync)
+      AI_TURN_START_MS: 1000,             // pause before Alex starts a turn
+      AI_EVENT_PAUSE_MS: 1050,            // pause between consecutive AI events (900–1200 ms)
+      AI_READ_DELAY_MS: 2600,             // minimum reading time before closing/advancing AI event
+      AI_END_TURN_DELAY_MS: 1300,         // delay before handing turn to Nu (1000–1500 ms)
+      AI_JAIL_DECISION_MS: 1100,          // pause before Alex resolves jail choice
+      AI_MINIGAME_MS: 1600,               // pause during Alex's simulated mini-game
+
+      // AI dialogue readability & anti-spam (Local Bot mode ONLY)
+      DIALOGUE_DURATION_MS: 3200,         // 2800–3500 ms visible duration
+      DIALOGUE_TERMINAL_DURATION_MS: 5500,// terminal dialogue stays longer
+      DIALOGUE_GLOBAL_GAP_MS: 1400,       // minimum gap between different dialogue lines
+      DIALOGUE_MOVE_COOLDOWN_MS: 7500,
+      DIALOGUE_THINK_COOLDOWN_MS: 11000,
+      DIALOGUE_TURN_COOLDOWN_MS: 4500,
+      DIALOGUE_THRESHOLD_COOLDOWN_MS: 20000
+    };
+
+    const AlexDialogue = {
+      _map: null,
+      _lastVariantByEvent: {},
+      _lastTimeByEvent: {},
+      _lastGlobalTime: 0,
+      _visibleUntil: 0,
+      _hideTimer: null,
+      _queueTimer: null,
+      _flags: {
+        alexLow: false,
+        alexRich: false,
+        nuRich: false,
+        alexNearWin: false,
+        alexNearLose: false
+      },
+      _rules: {
+        thinking:      { cooldown: GAME_TIMING.DIALOGUE_THINK_COOLDOWN_MS,     chance: 0.45, log: false, bg: true },
+        moving:        { cooldown: GAME_TIMING.DIALOGUE_MOVE_COOLDOWN_MS,      chance: 0.40, log: false, bg: true },
+        turn_start:    { cooldown: GAME_TIMING.DIALOGUE_TURN_COOLDOWN_MS,      chance: 0.70, log: false, bg: false },
+        low_money:     { cooldown: GAME_TIMING.DIALOGUE_THRESHOLD_COOLDOWN_MS, chance: 1.0,  log: true,  bg: false },
+        rich:          { cooldown: GAME_TIMING.DIALOGUE_THRESHOLD_COOLDOWN_MS, chance: 1.0,  log: true,  bg: false },
+        opponent_rich: { cooldown: GAME_TIMING.DIALOGUE_THRESHOLD_COOLDOWN_MS, chance: 1.0,  log: true,  bg: false },
+        near_win:      { cooldown: GAME_TIMING.DIALOGUE_THRESHOLD_COOLDOWN_MS, chance: 1.0,  log: true,  bg: false },
+        near_lose:     { cooldown: GAME_TIMING.DIALOGUE_THRESHOLD_COOLDOWN_MS, chance: 1.0,  log: true,  bg: false },
+        nu_moving:     { cooldown: GAME_TIMING.DIALOGUE_MOVE_COOLDOWN_MS,      chance: 0.45, log: false, bg: true },
+        nu_turn_start: { cooldown: GAME_TIMING.DIALOGUE_TURN_COOLDOWN_MS,      chance: 0.80, log: false, bg: false },
+        nu_landed:     { cooldown: GAME_TIMING.DIALOGUE_GLOBAL_GAP_MS,         chance: 1.0,  log: false, bg: true }
+      },
+      _initMap() {
+        if (this._map) return this._map;
+        const m = Object.create(null);
+        if (Array.isArray(ALEX_AI_DIALOGUE_DB)) {
+          for (const item of ALEX_AI_DIALOGUE_DB) {
+            if (item && typeof item.event === 'string' && Array.isArray(item.dialogues)) {
+              m[item.event] = item.dialogues;
+            }
+          }
+        }
+        this._map = m;
+        return m;
+      },
+      resetSession() {
+        this._lastVariantByEvent = {};
+        this._lastTimeByEvent = {};
+        this._lastGlobalTime = 0;
+        this._flags = { alexLow: false, alexRich: false, nuRich: false, alexNearWin: false, alexNearLose: false };
+        this.hide();
+      },
+      hide() {
+        if (this._hideTimer) { clearTimeout(this._hideTimer); this._hideTimer = null; }
+        if (this._queueTimer) { clearTimeout(this._queueTimer); this._queueTimer = null; }
+        this._visibleUntil = 0;
+        const el = document.getElementById('alexSpeechBubble');
+        if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+      },
+      pick(eventKey) {
+        const map = this._initMap();
+        const rawList = map[eventKey];
+        if (!Array.isArray(rawList) || rawList.length === 0) return null;
+        // Keep exact original strings; filter out empty / whitespace-only entries
+        const valid = [];
+        for (let i = 0; i < rawList.length; i++) {
+          const s = rawList[i];
+          if (typeof s === 'string' && s.trim().length > 0) {
+            valid.push({ idx: i, text: s });
+          }
+        }
+        if (valid.length === 0) return null;
+        if (valid.length === 1) {
+          this._lastVariantByEvent[eventKey] = valid[0].idx;
+          return valid[0].text;
+        }
+        const prevIdx = this._lastVariantByEvent[eventKey];
+        const pool = valid.filter(v => v.idx !== prevIdx);
+        const candidates = pool.length > 0 ? pool : valid;
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        this._lastVariantByEvent[eventKey] = chosen.idx;
+        return chosen.text;
+      },
+      say(eventKey, opts = {}) {
+        if (!isLocalBotActive()) return null;
+        const force = Boolean(opts.force);
+        // Silently skip empty/undefined dialogue arrays before consuming cooldown or showing any UI
+        const rawList = this._initMap()[eventKey];
+        if (!Array.isArray(rawList) || !rawList.some(s => typeof s === 'string' && s.trim().length > 0)) return null;
+        const now = Date.now();
+        const rule = this._rules[eventKey] || { cooldown: GAME_TIMING.DIALOGUE_GLOBAL_GAP_MS, chance: 1.0, log: true, bg: false };
+
+        if (!force) {
+          // Never let background thinking/moving dialogue interrupt a currently visible important line
+          if (rule.bg && now < this._visibleUntil) return null;
+          const prevT = this._lastTimeByEvent[eventKey] || 0;
+          if (now - prevT < rule.cooldown) return null;
+          if (rule.chance < 1.0 && Math.random() > rule.chance) return null;
+          // Respect minimum gap between consecutive bubbles; queue non-bg dialogue safely instead of overwriting
+          if (now - this._lastGlobalTime < GAME_TIMING.DIALOGUE_GLOBAL_GAP_MS) {
+            if (!rule.bg && !this._queueTimer) {
+              const wait = Math.max(250, GAME_TIMING.DIALOGUE_GLOBAL_GAP_MS - (now - this._lastGlobalTime));
+              this._queueTimer = setTimeout(() => {
+                this._queueTimer = null;
+                if (isLocalBotActive()) this.say(eventKey, opts);
+              }, wait);
+            }
+            return null;
+          }
+        }
+
+        const text = this.pick(eventKey);
+        if (!text) return null;
+
+        const duration = force ? GAME_TIMING.DIALOGUE_TERMINAL_DURATION_MS : GAME_TIMING.DIALOGUE_DURATION_MS;
+        this._lastGlobalTime = now;
+        this._visibleUntil = now + duration;
+        this._lastTimeByEvent[eventKey] = now;
+        this._renderBubble(text, duration);
+        if (rule.log !== false) {
+          addLog(`💬 Alex: ${text}`);
+        }
+        return text;
+      },
+      _renderBubble(text, durationMs) {
+        const el = document.getElementById('alexSpeechBubble');
+        if (!el) return;
+        const card = document.getElementById('pCard0');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            const maxLeft = Math.max(8, window.innerWidth - 352);
+            el.style.top = `${Math.max(56, r.bottom + 10)}px`;
+            el.style.left = `${Math.min(Math.max(8, r.left), maxLeft)}px`;
+          }
+        }
+        if (this._hideTimer) clearTimeout(this._hideTimer);
+        el.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'bubble-body flex items-center gap-2.5 alex-bubble-anim';
+        const img = document.createElement('img');
+        img.src = ASSETS.alexChibi;
+        img.alt = 'Alex';
+        img.className = 'bubble-avatar pixelated shrink-0';
+        const body = document.createElement('div');
+        body.className = 'min-w-0';
+        const tag = document.createElement('span');
+        tag.className = 'bubble-tag';
+        tag.textContent = 'Alex';
+        const span = document.createElement('span');
+        span.className = 'bubble-text';
+        span.textContent = text;
+        body.appendChild(tag);
+        body.appendChild(span);
+        wrap.appendChild(img);
+        wrap.appendChild(body);
+        el.appendChild(wrap);
+        el.classList.remove('hidden');
+        this._hideTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+        }, durationMs);
+      },
+      checkStateThresholds() {
+        if (!isLocalBotActive() || state.phase === 'gameover') return;
+        const alex = state.players[0];
+        const nu = state.players[1];
+        const alexLow = alex.money < 300;
+        const alexRich = alex.money >= 2000;
+        const nuRich = nu.money >= 2000;
+        const alexPairs = getColorCollection(0).pairs.length;
+        const nuPairs = getColorCollection(1).pairs.length;
+        const alexNearWin = alexPairs >= 2 && nuPairs < 2;
+        const alexNearLose = (alex.money < 150) || (nuPairs >= 2 && alexPairs < 2);
+
+        if (alexLow && !this._flags.alexLow) this.say('low_money');
+        else if (alexRich && !this._flags.alexRich) this.say('rich');
+        else if (nuRich && !this._flags.nuRich) this.say('opponent_rich');
+        else if (alexNearWin && !this._flags.alexNearWin) this.say('near_win');
+        else if (alexNearLose && !this._flags.alexNearLose) this.say('near_lose');
+
+        this._flags.alexLow = alexLow;
+        this._flags.alexRich = alexRich;
+        this._flags.nuRich = nuRich;
+        this._flags.alexNearWin = alexNearWin;
+        this._flags.alexNearLose = alexNearLose;
+      }
+    };
+
+    const AlexAI = {
+      _timer: null,
+      _auctionTimer: null,
+      _busy: false,
+      cancelAuction() {
+        if (this._auctionTimer) { clearTimeout(this._auctionTimer); this._auctionTimer = null; }
+      },
+      cancel() {
+        if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+        this.cancelAuction();
+        this._busy = false;
+      },
+      _later(fn, ms) {
+        this.cancel();
+        this._busy = true;
+        this._timer = setTimeout(() => {
+          this._timer = null;
+          this._busy = false;
+          if (!isLocalBotActive() || state.phase === 'gameover') return;
+          try {
+            fn();
+          } catch (err) {
+            console.error('AlexAI error recovery:', err);
+            this._busy = false;
+            if (state.phase !== 'gameover') {
+              state.turn = 1;
+              state.phase = 'roll';
+              state.activeEvent = null;
+              state.canBonusRoll = false;
+              saveGame();
+              updateHud();
+            }
+          }
+        }, ms);
+      },
+      maybeTakeTurn() {
+        if (!isLocalBotActive() || state.phase !== 'roll' || state.turn !== 0) return;
+        const p = state.players[0];
+        this._later(() => {
+          if (state.phase !== 'roll' || state.turn !== 0) return;
+          AlexDialogue.say('turn_start');
+          // Optional unmortgage before rolling when Alex has plenty of cash
+          if (p.money >= 600) {
+            const mortTile = BOARD.find(t => state.owners[t.id] === 0 && state.mortgaged[t.id] && p.money >= Math.ceil(t.price * 0.55) + 200);
+            if (mortTile) {
+              delete state.mortgaged[mortTile.id];
+              changeMoney(p, -Math.ceil(mortTile.price * 0.55), `Chuộc ${mortTile.name}`);
+              AlexDialogue.say('unmortgage');
+            }
+          }
+          if (p.inJail) {
+            AlexDialogue.say('jail_decision');
+            this._later(() => {
+              if (state.phase !== 'roll' || state.turn !== 0) return;
+              if (p.jailCards > 0) {
+                p.inJail = false; p.jailTurns = 0; p.jailCards--;
+                addLog('Alex dùng Thẻ Ra Tù!');
+                AlexDialogue.say('leave_jail');
+                saveGame(); updateHud();
+              } else if (p.money >= 250) {
+                p.inJail = false; p.jailTurns = 0;
+                payToPot(p, 50, 'Ra tù');
+                AlexDialogue.say('leave_jail');
+              }
+              AlexDialogue.say('rolling_dice');
+              rollDice(true);
+            }, GAME_TIMING.AI_JAIL_DECISION_MS);
+          } else {
+            this._later(() => {
+              if (state.phase !== 'roll' || state.turn !== 0) return;
+              AlexDialogue.say('rolling_dice');
+              rollDice(true);
+            }, GAME_TIMING.AI_EVENT_PAUSE_MS);
+          }
+        }, GAME_TIMING.AI_TURN_START_MS);
+      },
+      maybeBuildBeforeEndTurn() {
+        if (!isLocalBotActive() || state.turn !== 0 || state.phase === 'gameover') return;
+        const p = state.players[0];
+        const buildable = BOARD.filter(t => t.type === 'prop' && state.owners[t.id] === 0 && !state.mortgaged[t.id] && hasFullGroup(0, t.group) && (state.houses[t.id] || 0) < 5 && p.money >= t.houseCost + 180);
+        if (buildable.length > 0) {
+          const t = buildable[0];
+          const newLevel = (state.houses[t.id] || 0) + 1;
+          state.houses[t.id] = newLevel;
+          changeMoney(p, -t.houseCost, `Xây nhà ${t.name}`);
+          AlexDialogue.say(newLevel === 5 ? 'upgrade_hotel' : 'build_house');
+        }
+      },
+      maybeEmergencyMortgage() {
+        if (!isLocalBotActive()) return;
+        const p = state.players[0];
+        if (p.money >= 0) return;
+        const candidates = BOARD.filter(t => state.owners[t.id] === 0 && !state.mortgaged[t.id] && !(state.houses[t.id] > 0)).sort((a, b) => (a.price || 0) - (b.price || 0));
+        for (const t of candidates) {
+          if (p.money >= 0) break;
+          state.mortgaged[t.id] = true;
+          changeMoney(p, Math.floor(t.price / 2), `Thế chấp ${t.name}`);
+          AlexDialogue.say('mortgage');
+        }
+      },
+      finishTurnDecision() {
+        if (!isLocalBotActive() || state.phase !== 'done' || state.turn !== 0) return;
+        this._later(() => {
+          if (state.phase !== 'done' || state.turn !== 0) return;
+          this.maybeBuildBeforeEndTurn();
+          if (state.phase !== 'done') return;
+          if (state.canBonusRoll && !state.players[0].inJail) {
+            state.phase = 'roll';
+            state.canBonusRoll = false;
+            state.lastEventSummary = '';
+            updateHud();
+            AlexDialogue.say('rolling_dice');
+            rollDice(true);
+          } else {
+            this.cancel();
+            state.turn = 1;
+            state.doublesCount = 0;
+            state.canBonusRoll = false;
+            state.activeEvent = null;
+            state.lastEventSummary = '';
+            state.phase = 'roll';
+            saveGame();
+            updateHud();
+            AlexDialogue.say('nu_turn_start');
+          }
+        }, GAME_TIMING.AI_END_TURN_DELAY_MS);
+      },
+      evaluateAuctionMaxBid(tile) {
+        const alex = state.players[0];
+        if (!tile || !alex || alex.money <= 0) return 0;
+        const price = tile.price || 100;
+        const alexCol = getColorCollection(0);
+        const nuCol = getColorCollection(1);
+        const groupSize = tile.group ? (GROUP_SIZES[tile.group] || 2) : 0;
+        const alexOwned = tile.group ? (alexCol.counts[tile.group] || 0) : 0;
+        const nuOwned = tile.group ? (nuCol.counts[tile.group] || 0) : 0;
+
+        let mult = 0.85;
+        let reserve = 120;
+        if (tile.group) {
+          if (alexOwned >= groupSize - 1) {
+            // Completing a full color monopoly
+            mult = 1.35;
+            reserve = 40;
+          } else if (nuOwned >= groupSize - 1) {
+            // Blocking Nu from completing a full color monopoly
+            mult = 1.25;
+            reserve = 60;
+          } else if (alexOwned >= 1) {
+            mult = 1.08;
+            reserve = 90;
+          } else if (nuOwned >= 1) {
+            mult = 1.0;
+            reserve = 100;
+          }
+        } else if (tile.type === 'rail') {
+          const r = countRails(0);
+          mult = r >= 2 ? 1.25 : (r === 1 ? 1.05 : 0.9);
+          reserve = r >= 2 ? 60 : 100;
+        } else if (tile.type === 'util') {
+          const u = countUtils(0);
+          mult = u >= 1 ? 1.1 : 0.85;
+          reserve = 100;
+        }
+
+        // Factor in cash advantage / weakness
+        if (alex.money >= 1500) mult += 0.1;
+        else if (alex.money < 350) mult -= 0.12;
+
+        const strategicCap = Math.round(price * mult);
+        const affordableCap = Math.max(0, alex.money - reserve);
+        // Never bid more than Alex can legally afford
+        return Math.max(0, Math.min(strategicCap, affordableCap, alex.money));
+      },
+      handleBuyDecision(tile) {
+        if (!isLocalBotActive() || state.turn !== 0) return;
+        const p = state.players[0];
+        AlexDialogue.say('thinking');
+        this._later(() => {
+          if (state.phase !== 'event' || state.turn !== 0) return;
+          const col = getColorCollection(0);
+          const groupCount = tile.group ? (col.counts[tile.group] || 0) : 0;
+          const affordable = p.money >= tile.price;
+          const reserveOk = p.money - tile.price >= (groupCount >= 1 ? 40 : 120);
+          if (affordable && reserveOk) {
+            state.owners[tile.id] = 0;
+            changeMoney(p, -tile.price, `Mua ${tile.name}`);
+            SFX.buy();
+            AlexDialogue.say('buy_property');
+            closeModal();
+            if (!evaluateColorCollections()) {
+              finishLandingStep(`Alex đã mua ${tile.name} (-${tile.price}k)!`);
+            }
+          } else {
+            AlexDialogue.say('decline_property');
+            closeModal();
+            finishLandingStep(`Alex bỏ qua ${tile.name}.`);
+          }
+        }, GAME_TIMING.AI_READ_DELAY_MS);
+      },
+      handleCardDecision(deckType, card) {
+        if (!isLocalBotActive() || state.turn !== 0) return;
+        const p = state.players[0];
+        this._later(() => {
+          if (state.phase !== 'event' || state.turn !== 0) return;
+          if (card.title.includes('Playlist Obito')) {
+            closeModal();
+            AlexDialogue.say('minigame_start');
+            this._later(() => {
+              const score = 2 + Math.floor(Math.random() * 5);
+              const reward = score * 20;
+              if (reward > 0) changeMoney(p, reward, 'Bắt tim');
+              AlexDialogue.say(score >= 4 ? 'minigame_win' : 'minigame_lose');
+              finishLandingStep(`Alex chơi Bắt Tim: ${score} tim (+${reward}k)!`);
+            }, GAME_TIMING.AI_MINIGAME_MS);
+            return;
+          }
+          if (card.desc.includes('ô 24') || card.desc.includes('ô 37') || card.desc.includes('Xuất Phát')) {
+            AlexDialogue.say('chance_move');
+            closeModal();
+            state.activeEvent = null;
+            card.act(p);
+            return;
+          }
+          const prevMoney = p.money;
+          const prevCards = p.jailCards;
+          closeModal();
+          card.act(p);
+          const deltaMoney = p.money - prevMoney;
+          const deltaCard = p.jailCards - prevCards;
+          if (deltaCard > 0 || deltaMoney > 0) AlexDialogue.say('chance_good');
+          else if (deltaMoney < 0) AlexDialogue.say('chance_bad');
+          this.maybeEmergencyMortgage();
+          if (state.phase !== 'gameover') {
+            finishLandingStep(`Alex áp dụng thẻ: ${card.title}`);
+          }
+        }, GAME_TIMING.AI_READ_DELAY_MS);
+      }
+    };
+
     // ==================== ECONOMY & RULES ====================
     function changeMoney(p, delta, reason = '') {
       p.money += delta;
@@ -1376,6 +2381,7 @@
       if (delta > 0) SFX.coin(); else SFX.bad();
       if (reason) addLog(`${p.name} ${delta >= 0 ? '+' : ''}${delta}k (${reason})`);
       if (p.money < 0) checkBankruptcy(p);
+      else if (isLocalBotActive()) AlexDialogue.checkStateThresholds();
       saveGame();
       updateHud();
     }
@@ -1441,6 +2447,12 @@
       state.winnerReason = `${reasonTitle} — ${reasonDesc}`;
       const w = state.players[winnerId];
       addLog(`🏆 ${w.name} CHIẾN THẮNG! (${reasonTitle})`);
+      if (isLocalBotActive()) {
+        AlexAI.cancel();
+        if (winnerId === 0) AlexDialogue.say('ai_win', { force: true });
+        else if (winnerId === 1) AlexDialogue.say('human_win', { force: true });
+        else AlexDialogue.say('draw_or_end', { force: true });
+      }
       SFX.win();
       if (typeof confetti === 'function') {
         confetti({ particleCount: 140, spread: 95, origin: { y: 0.5 }, colors: ['#ffd166', '#ff8fb1', '#8ce0c0', '#60a5fa', '#fff'] });
@@ -1494,6 +2506,9 @@
           const label = GROUP_LABELS[g] || g;
           toast(`🎨 ${p.name} hoàn thành cặp màu ${label}! (${col.pairs.length}/3)`, '#fef3c7');
           addLog(`🎨 ${p.name} hoàn thành cặp màu ${label} (${col.pairs.length}/3)!`);
+          if (isLocalBotActive()) {
+            AlexDialogue.say(pid === 0 ? 'complete_set' : 'opponent_complete_set');
+          }
           SFX.buy();
           if (typeof confetti === 'function') {
             confetti({ particleCount: 40, spread: 60, origin: { y: 0.55 }, colors: [GROUP_COLORS[g], '#ffd166', '#fff'] });
@@ -1516,6 +2531,10 @@
         player.bankrupt = true;
         state.phase = 'gameover';
         const w = state.players[1 - player.id];
+        if (isLocalBotActive()) {
+          AlexAI.cancel();
+          AlexDialogue.say(player.id === 0 ? 'bankrupt_ai' : 'bankrupt_human', { force: true });
+        }
         SFX.win();
         if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 90, origin: { y: 0.55 } });
         saveGame(); updateHud();
@@ -1649,35 +2668,67 @@
     }
 
     // ==================== MOVEMENT & TURN FLOW ====================
+    function easeInOutQuad(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
     function animateMove(player, steps, onArrive) {
       state.phase = 'moving';
       state.activeEvent = null;
       updateHud();
+      if (isLocalBotActive() && Math.abs(steps) > 0) {
+        AlexDialogue.say(player.id === 0 ? 'moving' : 'nu_moving');
+      }
       const dir = steps >= 0 ? 1 : -1;
       let rem = Math.abs(steps);
+      const pid = player.id;
+      const moveRunId = (window._moveRunId = (window._moveRunId || 0) + 1);
+
       function step() {
+        if (moveRunId !== window._moveRunId) return;
         if (rem <= 0) {
-          visualPos[player.id].pos = player.pos;
-          visualPos[player.id].hopZ = 0;
+          visualPos[pid].pos = player.pos;
+          visualPos[pid].hopZ = 0;
           saveGame();
-          onArrive();
+          // Pause briefly after reaching destination tile before resolving landing event
+          setTimeout(() => {
+            if (moveRunId !== window._moveRunId) return;
+            onArrive();
+          }, GAME_TIMING.LANDING_DELAY_MS);
           return;
         }
         rem--;
-        const next = (player.pos + dir + 40) % 40;
-        if (dir > 0 && next === 0) {
-          changeMoney(player, 200, 'Qua ô GO');
-          toast(`${player.name} qua GO +200k!`, '#dcfce7');
-        }
-        player.pos = next;
+        const fromPos = player.pos;
+        const nextPos = (fromPos + dir + 40) % 40;
+        const startTime = performance.now();
+        const dur = GAME_TIMING.MOVE_TILE_MS;
         SFX.hop();
-        let t = 0;
-        const hTimer = setInterval(() => {
-          t += 0.3;
-          visualPos[player.id].pos = player.pos;
-          visualPos[player.id].hopZ = Math.sin(Math.min(1, t) * Math.PI) * 26;
-          if (t >= 1) { clearInterval(hTimer); visualPos[player.id].hopZ = 0; step(); }
-        }, 28);
+
+        function frame(now) {
+          if (moveRunId !== window._moveRunId) return;
+          const rawT = Math.min(1, (now - startTime) / dur);
+          const eased = easeInOutQuad(rawT);
+          let interp = fromPos + dir * eased;
+          if (interp < 0) interp += 40;
+          if (interp >= 40) interp -= 40;
+          visualPos[pid].pos = interp;
+          visualPos[pid].hopZ = Math.sin(rawT * Math.PI) * GAME_TIMING.MOVE_HOP_HEIGHT;
+
+          if (rawT < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            player.pos = nextPos;
+            visualPos[pid].pos = nextPos;
+            visualPos[pid].hopZ = 0;
+            if (dir > 0 && nextPos === 0) {
+              changeMoney(player, 200, 'Qua ô GO');
+              if (isLocalBotActive() && pid === 0) AlexDialogue.say('earn_money');
+              toast(`${player.name} qua GO +200k!`, '#dcfce7');
+            }
+            step();
+          }
+        }
+        requestAnimationFrame(frame);
       }
       step();
     }
@@ -1704,9 +2755,11 @@
       state.lastEventSummary = `🔒 ${p.name} ${msg}`;
       SFX.bad();
       addLog(`🔒 ${p.name} vào Tù!`);
+      if (isLocalBotActive()) AlexDialogue.say(p.id === 0 ? 'go_to_jail' : 'nu_enter_jail');
       state.phase = 'done';
       saveGame();
       updateHud();
+      if (isLocalBotActive() && p.id === 0) AlexAI.finishTurnDecision();
     }
 
     // Always land cleanly into 'done' so player sees "KẾT THÚC LƯỢT" (plus bonus roll if doubles)
@@ -1721,6 +2774,7 @@
       else state.lastEventSummary = 'Đã xong sự kiện — bấm KẾT THÚC LƯỢT!';
       saveGame();
       updateHud();
+      if (isLocalBotActive() && cur.id === 0) AlexAI.finishTurnDecision();
     }
 
     function reopenActiveEvent() {
@@ -1748,6 +2802,10 @@
       state.activeEvent = { kind: 'card', deck: deckType, cardIdx };
       saveGame();
       updateHud();
+      if (isLocalBotActive() && p.id === 0) {
+        AlexAI.handleCardDecision(deckType, card);
+        return;
+      }
       SFX.coin();
       showModal(deckType === 'chance' ? '❓ THẺ CƠ HỘI' : '🎁 RƯƠNG CỘNG ĐỒNG', `
         <div class="text-center space-y-3">
@@ -1799,6 +2857,7 @@
     function handleLanding(p) {
       const tile = BOARD[p.pos];
       addLog(`${p.name} đáp ô: ${tile.name}`);
+      if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_landed');
       if (tile.type === 'go') {
         finishLandingStep('Đang ở ô Xuất Phát (GO)!');
       } else if (tile.type === 'jail') {
@@ -1807,12 +2866,15 @@
         sendToJail(p, 'phải vào Tù!');
       } else if (tile.type === 'tax') {
         payToPot(p, tile.amount, tile.name);
+        if (isLocalBotActive() && p.id === 0) AlexDialogue.say('lose_money');
         finishLandingStep(`Đã nộp ${tile.amount}k (${tile.name}) vào Quỹ.`);
       } else if (tile.type === 'free') {
+        if (isLocalBotActive() && p.id === 0) AlexDialogue.say('free_parking');
         if (state.pot > 0) {
           const g = state.pot;
           state.pot = 0;
           changeMoney(p, g, 'Nhận Quỹ Festival');
+          if (isLocalBotActive() && p.id === 0) AlexDialogue.say('earn_money');
           finishLandingStep(`Trúng Quỹ Festival +${g}k!`);
         } else {
           finishLandingStep('Nghỉ ngơi tại Festival!');
@@ -1835,6 +2897,11 @@
           const rent = calcRent(tile, state.dice[0] + state.dice[1]);
           changeMoney(p, -rent, `Thuê ${tile.name}`);
           changeMoney(state.players[o], rent, `Thu ${tile.name}`);
+          // Strict payment direction check:
+          if (isLocalBotActive()) {
+            if (p.id === 0 && o === 1) { AlexDialogue.say('pay_rent'); AlexDialogue.say('nu_collect_rent'); }
+            else if (p.id === 1 && o === 0) { AlexDialogue.say('receive_rent'); AlexDialogue.say('nu_pay_rent'); }
+          }
           finishLandingStep(`Đã trả thuê ${rent}k tại ${tile.name}.`);
         }
       }
@@ -1845,6 +2912,11 @@
       state.activeEvent = { kind: 'buy', tileId: tile.id };
       saveGame();
       updateHud();
+      if (isLocalBotActive() && p.id === 0) {
+        AlexDialogue.say('land_unowned');
+        AlexAI.handleBuyDecision(tile);
+        return;
+      }
       const c = tile.group ? GROUP_COLORS[tile.group] : '#94a3b8';
       showModal(`🏠 ${tile.name}`, `
         <div class="space-y-3 text-center">
@@ -1867,6 +2939,7 @@
         state.owners[tile.id] = p.id;
         changeMoney(p, -tile.price, `Mua ${tile.name}`);
         SFX.buy();
+        if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_buy_property');
         closeModal();
         if (!evaluateColorCollections()) {
           finishLandingStep(`Đã mua ${tile.name} (-${tile.price}k)!`);
@@ -1874,43 +2947,117 @@
       };
       document.getElementById('auctionBtn').onclick = () => openAuctionModal(tile);
       document.getElementById('skipBuyBtn').onclick = () => {
+        if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_decline_property');
         closeModal();
         finishLandingStep(`Không mua ${tile.name}.`);
       };
     }
 
     function openAuctionModal(tile) {
-      let bid = Math.max(20, Math.floor(tile.price * 0.4)), bidder = state.turn, highest = -1;
-      function render() {
+      if (!tile || state.phase === 'gameover') return;
+      AlexAI.cancelAuction();
+      if (isLocalBotActive()) AlexDialogue.say('auction_start');
+      let bid = Math.max(20, Math.floor(tile.price * 0.4));
+      let bidder = state.turn;
+      let highest = -1;
+      let finalized = false;
+      const passed = [false, false];
+
+      function finalizeAuction() {
+        if (finalized) return;
+        finalized = true;
+        AlexAI.cancelAuction();
+        closeModal();
+        if (state.phase === 'gameover') return;
+        if (highest >= 0) {
+          const w = state.players[highest];
+          state.owners[tile.id] = w.id;
+          changeMoney(w, -bid, `Thắng đấu giá ${tile.name}`);
+          if (isLocalBotActive()) {
+            AlexDialogue.say(w.id === 0 ? 'auction_win' : 'auction_lose');
+            if (w.id === 1) AlexDialogue.say('nu_win_auction');
+          }
+          if (!evaluateColorCollections() && state.phase !== 'gameover') {
+            finishLandingStep(`${w.name} thắng đấu giá ${tile.name} (${bid}k)!`);
+          }
+        } else {
+          finishLandingStep(`Đấu giá ${tile.name} kết thúc (không ai mua).`);
+        }
+      }
+
+      function raise(inc) {
+        if (finalized || state.phase === 'gameover') return;
         const bp = state.players[bidder];
+        if (!bp || bp.money < bid + inc) {
+          passTurn();
+          return;
+        }
+        bid += inc;
+        highest = bidder;
+        passed[bidder] = false;
+        bidder = 1 - bidder;
+        SFX.coin();
+        render();
+      }
+
+      function passTurn() {
+        if (finalized || state.phase === 'gameover') return;
+        passed[bidder] = true;
+        // If someone holds the highest bid or both players have declined, conclude auction immediately
+        if (highest >= 0 || (passed[0] && passed[1])) {
+          finalizeAuction();
+          return;
+        }
+        bidder = 1 - bidder;
+        render();
+      }
+
+      function render() {
+        if (finalized || state.phase === 'gameover') {
+          AlexAI.cancelAuction();
+          return;
+        }
+        const bp = state.players[bidder];
+        const isAiTurn = isLocalBotActive() && bidder === 0;
+        const can20 = !isAiTurn && bp.money >= bid + 20;
+        const can50 = !isAiTurn && bp.money >= bid + 50;
+        const statusHtml = isAiTurn
+          ? `<div id="auctionStatus" class="text-[11px] font-bold text-[#6b21a8] bg-[#f3e8ff] border-2 border-[#a855f7] rounded px-2 py-1">🤖 Alex đang cân nhắc đấu giá...</div>`
+          : '';
         showModal(`🔨 ĐẤU GIÁ: ${tile.name}`, `
           <div class="text-center space-y-3">
             <div class="pixel-font text-xs text-[#b83b65]">Giá: ${bid}k</div>
             <div class="text-xs">Cao nhất: <b>${highest >= 0 ? state.players[highest].name : 'Chưa có'}</b></div>
             <div class="text-xs">Lượt <b>${bp.name}</b> (${bp.money}k)</div>
+            ${statusHtml}
             <div class="flex justify-center gap-2 flex-wrap">
-              <button id="a20" class="pixel-btn btn-gold px-3 py-2 rounded text-xs" ${bp.money < bid + 20 ? 'disabled' : ''}>+20k</button>
-              <button id="a50" class="pixel-btn btn-mint px-3 py-2 rounded text-xs" ${bp.money < bid + 50 ? 'disabled' : ''}>+50k</button>
-              <button id="aPass" class="pixel-btn btn-red px-3 py-2 rounded text-xs">Bỏ qua</button>
+              <button id="a20" class="pixel-btn btn-gold px-3 py-2 rounded text-xs" ${can20 ? '' : 'disabled'}>+20k</button>
+              <button id="a50" class="pixel-btn btn-mint px-3 py-2 rounded text-xs" ${can50 ? '' : 'disabled'}>+50k</button>
+              <button id="aPass" class="pixel-btn btn-red px-3 py-2 rounded text-xs" ${isAiTurn ? 'disabled' : ''}>Bỏ qua</button>
             </div>
           </div>
         `, false);
-        const raise = (inc) => { bid += inc; highest = bidder; bidder = 1 - bidder; SFX.coin(); render(); };
+
         document.getElementById('a20').onclick = () => raise(20);
         document.getElementById('a50').onclick = () => raise(50);
-        document.getElementById('aPass').onclick = () => {
-          closeModal();
-          if (highest >= 0) {
-            const w = state.players[highest];
-            state.owners[tile.id] = w.id;
-            changeMoney(w, -bid, `Thắng đấu giá ${tile.name}`);
-            if (!evaluateColorCollections()) {
-              finishLandingStep(`${w.name} thắng đấu giá ${tile.name} (${bid}k)!`);
+        document.getElementById('aPass').onclick = () => passTurn();
+
+        if (isAiTurn) {
+          AlexAI.cancelAuction();
+          AlexAI._auctionTimer = setTimeout(() => {
+            AlexAI._auctionTimer = null;
+            if (finalized || !isLocalBotActive() || state.phase === 'gameover') return;
+            const maxBid = AlexAI.evaluateAuctionMaxBid(tile);
+            const alex = state.players[0];
+            if (alex.money >= bid + 50 && maxBid >= bid + 50 && (maxBid - (bid + 50) >= 40)) {
+              raise(50);
+            } else if (alex.money >= bid + 20 && maxBid >= bid + 20) {
+              raise(20);
+            } else {
+              passTurn();
             }
-          } else {
-            finishLandingStep(`Đấu giá ${tile.name} kết thúc (không ai mua).`);
-          }
-        };
+          }, GAME_TIMING.AI_EVENT_PAUSE_MS);
+        }
       }
       render();
     }
@@ -1935,9 +3082,9 @@
           </div>`;
       }).join('');
       showModal(`🏘️ Đất của ${p.name} (${p.money}k)`, `<div class="space-y-2">${rows}</div>`);
-      document.querySelectorAll('.mb').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.b]; state.houses[t.id] = (state.houses[t.id] || 0) + 1; changeMoney(p, -t.houseCost, `Xây nhà ${t.name}`); openManageModal(); });
-      document.querySelectorAll('.mm').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.m]; state.mortgaged[t.id] = true; changeMoney(p, Math.floor(t.price / 2), `Thế chấp ${t.name}`); openManageModal(); });
-      document.querySelectorAll('.mu').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.u]; delete state.mortgaged[t.id]; changeMoney(p, -Math.ceil(t.price * 0.55), `Chuộc ${t.name}`); openManageModal(); });
+      document.querySelectorAll('.mb').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.b]; const newLevel = (state.houses[t.id] || 0) + 1; state.houses[t.id] = newLevel; changeMoney(p, -t.houseCost, `Xây nhà ${t.name}`); if (isLocalBotActive() && p.id === 1) AlexDialogue.say(newLevel === 5 ? 'nu_upgrade_hotel' : 'nu_build_house'); openManageModal(); });
+      document.querySelectorAll('.mm').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.m]; state.mortgaged[t.id] = true; changeMoney(p, Math.floor(t.price / 2), `Thế chấp ${t.name}`); if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_mortgage'); openManageModal(); });
+      document.querySelectorAll('.mu').forEach(b => b.onclick = () => { const t = BOARD[+b.dataset.u]; delete state.mortgaged[t.id]; changeMoney(p, -Math.ceil(t.price * 0.55), `Chuộc ${t.name}`); if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_unmortgage'); openManageModal(); });
     }
 
     function openTradeModal() {
@@ -2028,8 +3175,12 @@
       showModal('📸 Album Kỷ Niệm (Đôi → Nu → Alex → Cảnh)', `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${cards}</div>`);
     }
 
-    function rollDice() {
-      if (state.phase !== 'roll' || !canActNow()) return;
+    function rollDice(byBot = false) {
+      // Strict boolean guard prevents a DOM MouseEvent/PointerEvent from ever acting as byBot=true
+      const isBotCall = (byBot === true);
+      if (state.phase !== 'roll') return;
+      if (!isBotCall && !canActNow()) return;
+      if (isBotCall && (!isLocalBotActive() || state.turn !== 0)) return;
       const p = state.players[state.turn];
       const a = 1 + Math.floor(Math.random() * 6);
       const b = 1 + Math.floor(Math.random() * 6);
@@ -2038,6 +3189,7 @@
       state.activeEvent = null;
       state.canBonusRoll = false;
       state.lastEventSummary = '';
+      if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_rolling_dice');
       saveGame();
       updateHud();
 
@@ -2047,11 +3199,13 @@
         if (p.inJail) {
           if (dbl) {
             p.inJail = false; p.jailTurns = 0;
+            if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_escape_jail');
             animateMove(p, a + b, () => handleLanding(p));
           } else {
             p.jailTurns++;
             if (p.jailTurns >= 3) {
               p.inJail = false; p.jailTurns = 0;
+              if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_escape_jail');
               payToPot(p, 50, 'Hết hạn tù');
               animateMove(p, a + b, () => handleLanding(p));
             } else {
@@ -2059,6 +3213,7 @@
               state.lastEventSummary = `Vẫn ở trong Tù (${p.jailTurns}/3).`;
               saveGame();
               updateHud();
+              if (isLocalBotActive() && p.id === 0) AlexAI.finishTurnDecision();
             }
           }
           return;
@@ -2074,9 +3229,19 @@
     }
 
     function resetGame() {
-      state = freshState(); state.started = true;
+      window._moveRunId = (window._moveRunId || 0) + 1;
+      const keepAi = Boolean(state && state.aiMode && !MP.connected && !MP.roomCode);
+      AlexAI.cancel();
+      AlexDialogue.resetSession();
+      state = freshState();
+      state.aiMode = keepAi;
+      state.started = true;
       visualPos[0].pos = 0; visualPos[1].pos = 0;
       closeModal(); saveGame(); updateHud();
+      if (isLocalBotActive()) {
+        AlexDialogue.say('game_start', { force: true });
+        if (state.turn === 0) AlexAI.maybeTakeTurn();
+      }
     }
 
     // ==================== 3D TROPICAL PIXEL-ART ISLAND RENDERER (REFERENCE-INSPIRED) ====================
@@ -2693,7 +3858,7 @@
       // Draw Alex & Nu upright chibi game pieces
       [0, 1].forEach(pid => {
         const vp = visualPos[pid];
-        const g = gridCoord(Math.round(vp.pos));
+        const g = gridCoord(vp.pos);
         const p = toIso(g.gx, g.gy);
         const ox = pid === 0 ? -tileW * 0.18 : tileW * 0.18;
         const bob = Math.sin(tick * 0.09 + pid * 2) * 2;
@@ -2755,10 +3920,12 @@
       });
 
       [0, 1].forEach(pid => {
-        const { gx, gy } = gridCoord(state.players[pid].pos);
+        const vp = visualPos[pid];
+        const { gx, gy } = gridCoord(vp.pos);
         const im = pid === 0 ? IMG.alexChibi : IMG.nuChibi;
         const ps = cell * 0.72;
-        if (im && im.complete) ctx.drawImage(im, ox + gx * cell + (pid === 0 ? 2 : cell - ps - 2), oy + gy * cell + cell - ps - 2, ps, ps);
+        const hopOffset = (vp.hopZ || 0) * 0.45;
+        if (im && im.complete) ctx.drawImage(im, ox + gx * cell + (pid === 0 ? 2 : cell - ps - 2), oy + gy * cell + cell - ps - 2 - hopOffset, ps, ps);
       });
     }
 
@@ -2770,6 +3937,7 @@
       document.getElementById('gameStage').classList.remove('hidden');
       resizeCanvas(); updateHud();
       if (state.phase === 'event' && canActNow()) reopenActiveEvent();
+      if (isLocalBotActive() && state.turn === 0 && state.phase === 'roll') AlexAI.maybeTakeTurn();
       if (!window._loopRunning) { window._loopRunning = true; requestAnimationFrame(loop); }
     }
 
@@ -2782,6 +3950,7 @@
       }
       if (state.started) document.getElementById('continueBtn').classList.remove('hidden');
       if (MP.dbUrl && MP.roomCode && (MP.role === 0 || MP.role === 1)) {
+        state.aiMode = false;
         ensureFirebaseAuth().then(async () => {
           await startRoomStream();
           await startRoomPresence(MP.roomCode, MP.role);
@@ -2791,12 +3960,34 @@
         });
       }
 
-      document.getElementById('startNewBtn').onclick = () => { state = freshState(); state.started = true; visualPos[0].pos = 0; visualPos[1].pos = 0; saveGame(); enterGameView(); SFX.click(); };
+      document.getElementById('startAiBtn').onclick = () => {
+        AlexAI.cancel();
+        state = freshState();
+        state.aiMode = true;
+        state.started = true;
+        visualPos[0].pos = 0; visualPos[1].pos = 0;
+        AlexDialogue.resetSession();
+        saveGame();
+        enterGameView();
+        SFX.click();
+        AlexDialogue.say('game_start', { force: true });
+      };
+      document.getElementById('startNewBtn').onclick = () => {
+        AlexAI.cancel();
+        AlexDialogue.resetSession();
+        state = freshState();
+        state.aiMode = false;
+        state.started = true;
+        visualPos[0].pos = 0; visualPos[1].pos = 0;
+        saveGame();
+        enterGameView();
+        SFX.click();
+      };
       document.getElementById('continueBtn').onclick = () => { enterGameView(); SFX.click(); };
       document.getElementById('openOnlineSetupBtn').onclick = openOnlineModal;
       document.getElementById('openOnlineBtn').onclick = openOnlineModal;
 
-      document.getElementById('rollBtn').onclick = rollDice;
+      document.getElementById('rollBtn').onclick = () => rollDice(false);
       document.getElementById('resolveEventBtn').onclick = () => { if (!canActNow()) return; SFX.click(); reopenActiveEvent(); };
       document.getElementById('rollAgainBtn').onclick = () => {
         if (state.phase !== 'done' || !state.canBonusRoll || !canActNow()) return;
@@ -2808,6 +3999,7 @@
       };
       document.getElementById('endTurnBtn').onclick = () => {
         if (state.phase !== 'done' || !canActNow()) return;
+        AlexAI.cancel();
         state.turn = 1 - state.turn;
         state.doublesCount = 0;
         state.canBonusRoll = false;
@@ -2817,9 +4009,10 @@
         SFX.click();
         saveGame();
         updateHud();
+        if (isLocalBotActive() && state.turn === 0) AlexAI.maybeTakeTurn();
       };
-      document.getElementById('jailPayBtn').onclick = () => { const p = state.players[state.turn]; if (p.inJail && p.money >= 50) { p.inJail = false; p.jailTurns = 0; payToPot(p, 50, 'Ra tù'); updateHud(); } };
-      document.getElementById('jailCardBtn').onclick = () => { const p = state.players[state.turn]; if (p.inJail && p.jailCards > 0) { p.inJail = false; p.jailTurns = 0; p.jailCards--; saveGame(); updateHud(); } };
+      document.getElementById('jailPayBtn').onclick = () => { const p = state.players[state.turn]; if (p.inJail && p.money >= 50) { p.inJail = false; p.jailTurns = 0; payToPot(p, 50, 'Ra tù'); if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_escape_jail'); updateHud(); } };
+      document.getElementById('jailCardBtn').onclick = () => { const p = state.players[state.turn]; if (p.inJail && p.jailCards > 0) { p.inJail = false; p.jailTurns = 0; p.jailCards--; if (isLocalBotActive() && p.id === 1) AlexDialogue.say('nu_escape_jail'); saveGame(); updateHud(); } };
 
       document.getElementById('toggleViewBtn').onclick = () => { state.view3d = !state.view3d; SFX.click(); saveGame(); updateHud(); };
       document.getElementById('openManageBtn').onclick = openManageModal;
