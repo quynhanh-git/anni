@@ -1,33 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LOVEOPOLY: ALEX × NU</title>
+  <title>LOVEOPOLY: ALEX × NU — 3D Tabletop</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Press Start 2P for cozy pixel headers -->
+  <!-- Google Fonts: Be Vietnam Pro & Press Start 2P -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
 
   <style>
     :root {
+      --wood-top: #6b4226;
+      --wood-side: #472a17;
+      --wood-dark: #2c180c;
       --board-bg: #f6f1e7;
       --tile-bg: #fffdf9;
       --tile-border: #d5cbb8;
       --ink: #2b2623;
+      --gold: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #fdf6ec 0%, #f1e8dc 50%, #e9f0f5 100%);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #3d2c22 0%, #1c1410 68%, #0f0a08 100%);
       color: var(--ink);
       min-height: 100vh;
       margin: 0;
+      overflow-x: hidden;
     }
     .font-pixel {
       font-family: 'Press Start 2P', monospace;
+    }
+
+    /* ================= 3D ISOMETRIC TABLETOP STAGE ================= */
+    .stage-3d {
+      perspective: 1400px;
+      perspective-origin: 50% 42%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 8px 46px;
+      width: 100%;
+    }
+    .board-rig {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 1 / 1;
+      transform-style: preserve-3d;
+      transform: rotateX(44deg) rotateZ(-22deg) scale(0.92);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .board-rig.mode-2d {
+      transform: rotateX(0deg) rotateZ(0deg) scale(1);
+    }
+
+    /* Extruded 28px Wooden Tabletop Slab */
+    .board-slab {
+      position: absolute;
+      inset: -16px;
+      background: linear-gradient(145deg, #7c4d2e, var(--wood-top));
+      border-radius: 20px;
+      transform: translateZ(-28px);
+      box-shadow:
+        0 40px 80px rgba(0, 0, 0, 0.78),
+        0 0 0 4px #8f5a38 inset;
+      pointer-events: none;
+    }
+    .board-slab::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -28px; height: 28px;
+      background: linear-gradient(180deg, var(--wood-side), var(--wood-dark));
+      border-radius: 0 0 18px 18px;
+      transform: rotateX(-90deg);
+      transform-origin: top center;
+    }
+    .board-slab::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; right: -28px; width: 28px;
+      background: linear-gradient(90deg, var(--wood-side), var(--wood-dark));
+      border-radius: 0 18px 18px 0;
+      transform: rotateY(90deg);
+      transform-origin: left center;
     }
 
     /* 11x11 Authentic Monopoly Perimeter Grid */
@@ -36,27 +95,26 @@
       grid-template-columns: 1.45fr repeat(9, 1fr) 1.45fr;
       grid-template-rows: 1.45fr repeat(9, 1fr) 1.45fr;
       width: 100%;
-      max-width: 760px;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       background: var(--board-bg);
       border: 4px solid #3c342e;
       border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(43, 38, 35, 0.18), inset 0 0 0 2px #ede4d5;
-      overflow: hidden;
+      box-shadow: inset 0 0 0 2px #ede4d5;
       position: relative;
+      transform-style: preserve-3d;
     }
     .board-center {
       grid-column: 2 / 11;
       grid-row: 2 / 11;
-      background: radial-gradient(circle at center, #fffaf0 0%, #efe6d5 100%);
-      border: 2px solid #d5cbb8;
+      background: radial-gradient(circle at center, #2f5e4b 0%, #1d3c30 88%);
+      border: 3px solid rgba(245, 158, 11, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px;
+      padding: 14px;
       position: relative;
-      overflow: hidden;
+      transform-style: preserve-3d;
     }
     .tile {
       background: var(--tile-bg);
@@ -67,19 +125,24 @@
       justify-content: space-between;
       padding: 2px;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.12s ease;
       user-select: none;
+      transform-style: preserve-3d;
+      box-shadow: inset 0 1px 0 #fff;
     }
     .tile:hover {
       background: #fff8e7;
-      z-index: 20;
-      box-shadow: 0 0 0 2px #d97706 inset;
+      z-index: 30;
+      transform: translateZ(10px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.35), 0 0 0 2px #d97706 inset;
     }
     .tile.mortgaged {
       background: #e7e5e4;
       opacity: 0.72;
     }
+    .tile.owned-p1 { box-shadow: inset 0 0 0 2.5px #2563eb; }
+    .tile.owned-p2 { box-shadow: inset 0 0 0 2.5px #db2777; }
+
     .tile-color-bar {
       height: 20%;
       min-height: 7px;
@@ -88,24 +151,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1px;
+      gap: 1.5px;
+      position: relative;
+      transform-style: preserve-3d;
     }
     .tile-name {
-      font-size: clamp(6px, 0.72vw, 9px);
-      line-height: 1.1;
-      font-weight: 700;
+      font-size: clamp(5.5px, 0.68vw, 8.5px);
+      line-height: 1.08;
+      font-weight: 800;
       text-align: center;
       word-break: break-word;
       padding: 0 1px;
+      color: #261f1b;
     }
     .tile-price {
-      font-size: clamp(6px, 0.65vw, 8px);
-      font-weight: 600;
+      font-size: clamp(5.5px, 0.62vw, 7.5px);
+      font-weight: 700;
       text-align: center;
       color: #57534e;
     }
     .tile-icon {
-      font-size: clamp(10px, 1.3vw, 16px);
+      font-size: clamp(9px, 1.1vw, 14px);
       text-align: center;
       line-height: 1;
     }
@@ -113,11 +179,81 @@
       position: absolute;
       bottom: 2px;
       right: 2px;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 9999px;
       border: 1px solid #fff;
     }
+
+    /* ================= 3D MINIATURE LANDMARKS ================= */
+    .mini-landmark {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateZ(14px);
+      pointer-events: none;
+      transform-style: preserve-3d;
+      z-index: 8;
+    }
+    .mini-lm81 {
+      width: 13px; height: 34px;
+      background: linear-gradient(180deg, #93c5fd, #1e3a8a);
+      border: 1px solid #fff;
+      border-radius: 3px 3px 1px 1px;
+      box-shadow: 4px 8px 10px rgba(0,0,0,0.45);
+      transform: rotateX(-38deg);
+    }
+    .mini-lm81::after {
+      content: "";
+      position: absolute;
+      top: -10px; left: 5px; width: 2px; height: 10px;
+      background: #fff;
+    }
+    .mini-bason {
+      width: 28px; height: 16px;
+      border-top: 4px solid #ffffff;
+      border-left: 3px solid #cbd5e1;
+      border-right: 3px solid #cbd5e1;
+      border-radius: 50% 50% 0 0;
+      box-shadow: 2px 7px 8px rgba(0,0,0,0.45);
+      transform: rotateX(-38deg);
+    }
+    .mini-shop {
+      width: 20px; height: 13px;
+      border-radius: 3px;
+      border: 1.5px solid #fff;
+      box-shadow: 2px 5px 8px rgba(0,0,0,0.42);
+      transform: rotateX(-38deg);
+    }
+    .mini-mall {
+      width: 26px; height: 16px;
+      border-radius: 3px;
+      border: 1.5px solid #fef3c7;
+      box-shadow: 3px 6px 9px rgba(0,0,0,0.45);
+      transform: rotateX(-38deg);
+    }
+
+    /* 3D Stacked Houses (Memories) & Hotels (Core Memories) */
+    .mem-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border: 1px solid #14532d;
+      transform: translateZ(7px);
+      box-shadow: 0 3px 4px rgba(0,0,0,0.4);
+    }
+    .core-pip {
+      width: 13px;
+      height: 9px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      border: 1px solid #fef08a;
+      transform: translateZ(10px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+    }
+
+    /* ================= UPRIGHT PIXEL CHIBI STANDEES ================= */
     .token-layer {
       position: absolute;
       inset: 0;
@@ -126,129 +262,171 @@
       justify-content: center;
       gap: 2px;
       pointer-events: none;
-      z-index: 15;
+      z-index: 25;
+      transform-style: preserve-3d;
     }
-    .player-token {
-      width: clamp(16px, 2.2vw, 26px);
-      height: clamp(16px, 2.2vw, 26px);
-      border-radius: 9999px;
+    .chibi-standee {
+      position: relative;
+      width: clamp(26px, 3.6vw, 40px);
+      height: clamp(32px, 4.4vw, 50px);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-size: clamp(10px, 1.2vw, 14px);
-      font-weight: 800;
-      color: #fff;
-      border: 2px solid #fff;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-      animation: tokenBob 1.8s ease-in-out infinite;
+      justify-content: flex-end;
+      transform-origin: bottom center;
+      transform: rotateX(-44deg) rotateZ(22deg) translateZ(10px) translateY(-6px);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .player-token.p1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-    .player-token.p2 { background: linear-gradient(135deg, #ec4899, #be185d); }
-    @keyframes tokenBob {
+    .board-rig.mode-2d .chibi-standee {
+      transform: rotateX(0deg) rotateZ(0deg) translateZ(4px) translateY(-2px);
+    }
+    .chibi-standee img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5));
+      animation: chibiBob 1.7s ease-in-out infinite;
+    }
+    .chibi-standee.hop img {
+      animation: chibiHop 0.28s ease-out;
+    }
+    .chibi-shadow {
+      position: absolute;
+      bottom: -2px;
+      width: 22px;
+      height: 7px;
+      background: rgba(0,0,0,0.45);
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+    .chibi-badge {
+      position: absolute;
+      top: -11px;
+      font-size: 7px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    @keyframes chibiBob {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes chibiHop {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
     }
 
-    /* Dice Animation */
-    .die {
+    /* ================= PHYSICAL 3D TUMBLING DICE ================= */
+    .dice-tray {
+      display: flex;
+      gap: 24px;
+      padding: 14px 22px;
+      background: rgba(12, 26, 20, 0.55);
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      transform: translateZ(18px);
+      transform-style: preserve-3d;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .die-3d {
       width: 44px;
       height: 44px;
-      background: #fff;
-      border: 2px solid #3c342e;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      box-shadow: 0 4px 0 #3c342e;
-      transition: transform 0.2s ease;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.05);
     }
-    .die.rolling {
-      animation: shakeDie 0.45s ease-in-out;
+    .die-face {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(145deg, #ffffff, #e6dcc8);
+      border: 2px solid #c2b298;
+      border-radius: 9px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 5px;
+      place-items: center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.85);
     }
-    @keyframes shakeDie {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-18deg) scale(1.1); }
-      50% { transform: rotate(18deg) scale(1.12); }
-      75% { transform: rotate(-12deg) scale(1.06); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
-
-    /* House/Hotel dots on color bars */
-    .mem-pip {
-      width: 6px;
-      height: 6px;
-      border-radius: 2px;
-      background: #22c55e;
-      border: 1px solid #14532d;
-    }
-    .core-pip {
-      width: 10px;
-      height: 7px;
-      border-radius: 2px;
-      background: #ef4444;
-      border: 1px solid #7f1d1d;
-    }
+    .pip { width: 7px; height: 7px; border-radius: 50%; background: #261810; }
+    .pip.red { background: #dc2626; }
+    .f1 { transform: translateZ(22px); }
+    .f2 { transform: rotateY(90deg) translateZ(22px); }
+    .f3 { transform: rotateX(90deg) translateZ(22px); }
+    .f4 { transform: rotateX(-90deg) translateZ(22px); }
+    .f5 { transform: rotateY(-90deg) translateZ(22px); }
+    .f6 { transform: rotateY(180deg) translateZ(22px); }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #c7bba8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #8c7b6a; border-radius: 999px; }
+
+    @media (max-width: 768px) {
+      .stage-3d { padding: 12px 2px 28px; }
+      .board-rig { transform: rotateX(36deg) rotateZ(-16deg) scale(0.95); }
+    }
   </style>
 </head>
 <body class="p-2 sm:p-4">
 
   <!-- ===================== START / LOBBY MODAL ===================== -->
-  <div id="lobbyModal" class="fixed inset-0 z-50 bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="lobbyModal" class="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#fffdf9] border-4 border-[#3c342e] rounded-2xl shadow-2xl max-w-lg w-full p-6 sm:p-8 text-center">
       <div class="inline-block px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold mb-3">
-        40-Space Authentic Monopoly Edition
+        3D Tabletop × Pixel Chibi • 40 Ô Chuẩn Monopoly
       </div>
       <h1 class="font-pixel text-lg sm:text-xl text-[#3c342e] leading-relaxed mb-2">
         LOVEOPOLY
       </h1>
-      <p class="text-sm font-semibold text-rose-600 mb-5">ALEX (Quỳnh Anh) × NU (Thuý Nguyên)</p>
+      <p class="text-sm font-bold text-rose-600 mb-5">ALEX (Quỳnh Anh) × NU (Thuý Nguyên)</p>
 
       <!-- Player Avatar Preview -->
       <div class="flex items-center justify-center gap-6 mb-6">
-        <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-3 w-32">
-          <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white font-extrabold text-xl flex items-center justify-center border-2 border-white shadow">A</div>
-          <div class="font-bold text-sm mt-2 text-blue-900">Alex</div>
-          <div class="text-[11px] text-blue-600">Player 1</div>
+        <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-3 w-32 shadow-sm">
+          <img id="lobbyAlexImg" src="assets/01_official_chibi/alex_chibi_official.png" alt="Alex" class="w-16 h-16 mx-auto object-contain" style="image-rendering:pixelated" />
+          <div class="font-extrabold text-sm mt-1 text-blue-900">Alex</div>
+          <div class="text-[11px] text-blue-600">Người chơi 1</div>
         </div>
         <div class="font-pixel text-xs text-stone-400">VS</div>
-        <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-3 w-32">
-          <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-br from-pink-500 to-rose-600 text-white font-extrabold text-xl flex items-center justify-center border-2 border-white shadow">N</div>
-          <div class="font-bold text-sm mt-2 text-pink-900">Nu</div>
-          <div class="text-[11px] text-pink-600">Player 2</div>
+        <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-3 w-32 shadow-sm">
+          <img id="lobbyNuImg" src="assets/01_official_chibi/nu_chibi_official.png" alt="Nu" class="w-16 h-16 mx-auto object-contain" style="image-rendering:pixelated" />
+          <div class="font-extrabold text-sm mt-1 text-pink-900">Nu</div>
+          <div class="text-[11px] text-pink-600">Người chơi 2</div>
         </div>
       </div>
 
       <!-- Mode Buttons -->
       <div class="space-y-3">
-        <button id="btnStartHotseat" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold shadow-md transition active:scale-[0.98]">
-          Play Local Hotseat Demo Mode (Instant)
+        <button id="btnStartHotseat" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold shadow-md transition active:scale-[0.98]">
+          Chơi thử 2 người trên một máy
         </button>
 
         <div class="relative flex py-2 items-center">
           <div class="flex-grow border-t border-stone-300"></div>
-          <span class="flex-shrink mx-3 text-xs font-semibold text-stone-400">ONLINE MULTIPLAYER (FIREBASE)</span>
+          <span class="flex-shrink mx-3 text-[11px] font-bold text-stone-400">CHƠI ONLINE (FIREBASE)</span>
           <div class="flex-grow border-t border-stone-300"></div>
         </div>
 
         <button id="btnCreateRoom" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow transition active:scale-[0.98]">
-          Create Private Room (Player 1: Alex)
+          Tạo phòng riêng (Alex)
         </button>
 
         <div class="flex gap-2">
-          <input id="joinCodeInput" type="text" maxlength="5" placeholder="ROOM CODE (5 chars)" class="flex-1 uppercase text-center font-bold tracking-widest border-2 border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-pink-500" />
+          <input id="joinCodeInput" type="text" maxlength="5" placeholder="MÃ PHÒNG (5 ký tự)" class="flex-1 uppercase text-center font-bold tracking-widest border-2 border-stone-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-pink-500" />
           <button id="btnJoinRoom" class="py-2.5 px-5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold shadow transition active:scale-[0.98]">
-            Join (Nu)
+            Vào phòng (Nu)
           </button>
         </div>
 
         <p id="firebaseStatusText" class="text-xs text-stone-500 mt-2">
-          Checking Firebase connection...
+          Đang kiểm tra kết nối Firebase...
         </p>
       </div>
     </div>
@@ -257,63 +435,71 @@
   <!-- ===================== MAIN GAME SHELL ===================== -->
   <div id="gameApp" class="max-w-[1440px] mx-auto hidden">
     <!-- Top Header Bar -->
-    <header class="bg-[#fffdf9] border-2 border-[#3c342e] rounded-2xl px-4 py-2.5 mb-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+    <header class="bg-[#241811]/90 backdrop-blur border-2 border-amber-500/40 rounded-2xl px-4 py-2.5 mb-2 shadow-lg flex flex-wrap items-center justify-between gap-2 text-white">
       <div class="flex items-center gap-3">
-        <span class="font-pixel text-xs sm:text-sm text-[#3c342e]">LOVEOPOLY</span>
-        <span id="modeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Hotseat Demo</span>
-        <span id="roomCodeBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 cursor-pointer" title="Click to copy"></span>
+        <span class="font-pixel text-xs sm:text-sm text-amber-400">LOVEOPOLY</span>
+        <span id="modeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">Chơi chung 1 máy</span>
+        <span id="roomCodeBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/25 text-blue-200 border border-blue-400/50 cursor-pointer" title="Nhấn để copy mã"></span>
       </div>
-      <div class="flex items-center gap-2 text-xs font-semibold">
-        <span class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
-          Bank: <span id="bankHouses">32</span> Mem / <span id="bankHotels">12</span> Core
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200">
+          Ngân hàng: <span id="bankHouses">32</span> Nhà / <span id="bankHotels">12</span> KS
         </span>
-        <button id="btnOpenTrade" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">
-          Trade
+        <button id="btnToggle3D" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold transition shadow">
+          🎥 3D / 2D
         </button>
-        <button id="btnOpenMiniGames" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold transition">
-          Mini-Games (5)
+        <button id="btnOpenTrade" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow">
+          Trao đổi
+        </button>
+        <button id="btnOpenMiniGames" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold transition shadow">
+          Trò vui (5)
         </button>
       </div>
     </header>
 
-    <!-- Main Layout: Board + Right Dashboard -->
+    <!-- Main Layout: 3D Tabletop Board + Right Dashboard -->
     <div class="flex flex-col xl:flex-row gap-4 items-start justify-center">
-      <!-- LEFT: 11x11 Monopoly Board -->
-      <div class="w-full xl:w-auto flex justify-center">
-        <div id="monopolyBoard" class="monopoly-board">
-          <!-- Center Panel -->
-          <div class="board-center">
-            <div class="text-center">
-              <div class="font-pixel text-sm sm:text-base text-[#3c342e] tracking-wide">LOVEOPOLY</div>
-              <div class="text-[10px] sm:text-xs font-bold text-rose-600 mt-0.5">ALEX × NU • 1,500 LC START</div>
-            </div>
+      <!-- LEFT: 3D Isometric Tabletop -->
+      <div class="w-full xl:flex-1 flex justify-center">
+        <div class="stage-3d">
+          <div id="boardRig" class="board-rig">
+            <div class="board-slab"></div>
+            <div id="monopolyBoard" class="monopoly-board">
+              <!-- Center Panel -->
+              <div class="board-center">
+                <div class="text-center">
+                  <div class="font-pixel text-xs sm:text-base text-amber-400 tracking-wide drop-shadow">LOVEOPOLY</div>
+                  <div class="text-[9px] sm:text-[11px] font-bold text-amber-100/90 mt-0.5">ALEX × NU • KHỞI ĐẦU 1,500 LC</div>
+                </div>
 
-            <!-- Dice & Current Turn Actions -->
-            <div class="flex flex-col items-center gap-2 my-auto">
-              <div id="turnBanner" class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold shadow">
-                Alex's Turn
-              </div>
-              <div class="flex items-center gap-3 my-1">
-                <div id="die1" class="die">1</div>
-                <div id="die2" class="die">1</div>
-              </div>
-              <div class="flex flex-wrap items-center justify-center gap-2">
-                <button id="btnRollDice" class="px-4 py-2 rounded-xl bg-[#3c342e] hover:bg-stone-700 text-white text-xs sm:text-sm font-bold shadow transition active:scale-95">
-                  Roll Dice
-                </button>
-                <button id="btnEndTurn" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition active:scale-95">
-                  End Turn
-                </button>
-              </div>
-              <div id="jailControls" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-1">
-                <button id="btnJailPay" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Pay 50 LC</button>
-                <button id="btnJailCard" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Use Free Card</button>
-                <button id="btnJailRoll" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Try Doubles</button>
+                <!-- 3D Dice & Turn Actions -->
+                <div class="flex flex-col items-center gap-2 my-auto">
+                  <div id="turnBanner" class="px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-extrabold shadow-lg border border-white/25">
+                    Tới lượt Alex rồi!
+                  </div>
+                  <div class="dice-tray">
+                    <div id="die1" class="die-3d"></div>
+                    <div id="die2" class="die-3d"></div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="btnRollDice" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs sm:text-sm font-extrabold shadow-lg transition active:scale-95">
+                      🎲 Tung xúc xắc
+                    </button>
+                    <button id="btnEndTurn" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 text-xs sm:text-sm font-extrabold shadow-lg transition active:scale-95">
+                      Xong lượt
+                    </button>
+                  </div>
+                  <div id="jailControls" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-1">
+                    <button id="btnJailPay" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold shadow">Đóng 50 LC</button>
+                    <button id="btnJailCard" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold shadow">Dùng thẻ ra tù</button>
+                    <button id="btnJailRoll" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold shadow">Thử tung đôi</button>
+                  </div>
+                </div>
+
+                <!-- Compact Activity Log inside Center -->
+                <div class="w-full max-w-[94%] bg-stone-950/60 border border-amber-200/25 rounded-xl p-2 h-20 sm:h-24 overflow-y-auto text-[10px] sm:text-[11px] text-amber-50 space-y-1" id="gameLog"></div>
               </div>
             </div>
-
-            <!-- Compact Activity Log inside Center -->
-            <div class="w-full max-w-[92%] bg-white/85 border border-stone-300 rounded-xl p-2 h-24 sm:h-28 overflow-y-auto text-[10px] sm:text-xs space-y-1" id="gameLog"></div>
           </div>
         </div>
       </div>
@@ -322,67 +508,67 @@
       <aside class="w-full xl:w-[390px] space-y-3">
         <!-- Player 1 & 2 Cards -->
         <div class="grid grid-cols-2 gap-3">
-          <div id="cardP1" class="bg-[#fffdf9] border-2 border-blue-500 rounded-2xl p-3 shadow-sm">
+          <div id="cardP1" class="bg-[#fffdf9] border-2 border-blue-500 rounded-2xl p-3 shadow-lg">
             <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">A</span>
+                <img id="hudAlexImg" src="assets/01_official_chibi/alex_chibi_official.png" alt="Alex" class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 object-contain" style="image-rendering:pixelated" />
                 <div>
-                  <div class="text-xs font-bold leading-tight">Alex</div>
+                  <div class="text-xs font-extrabold leading-tight">Alex</div>
                   <div class="text-[10px] text-stone-500">Quỳnh Anh</div>
                 </div>
               </div>
-              <span id="p1JailBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">JAIL</span>
+              <span id="p1JailBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">TÙ</span>
             </div>
-            <div class="text-lg font-extrabold text-blue-700"><span id="p1Cash">1500</span> LC</div>
-            <div class="text-[10px] text-stone-500 flex justify-between mt-1">
-              <span>Props: <b id="p1PropsCount">0</b></span>
-              <span>Cards: <b id="p1CardsCount">0</b></span>
+            <div class="text-lg font-black text-blue-700"><span id="p1Cash">1500</span> LC</div>
+            <div class="text-[10px] text-stone-500 flex justify-between mt-1 font-semibold">
+              <span>Đất: <b id="p1PropsCount">0</b></span>
+              <span>Thẻ tù: <b id="p1CardsCount">0</b></span>
             </div>
           </div>
 
-          <div id="cardP2" class="bg-[#fffdf9] border-2 border-stone-300 rounded-2xl p-3 shadow-sm">
+          <div id="cardP2" class="bg-[#fffdf9] border-2 border-stone-300 rounded-2xl p-3 shadow-lg">
             <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-extrabold flex items-center justify-center">N</span>
+                <img id="hudNuImg" src="assets/01_official_chibi/nu_chibi_official.png" alt="Nu" class="w-9 h-9 rounded-lg bg-pink-50 border border-pink-200 object-contain" style="image-rendering:pixelated" />
                 <div>
-                  <div class="text-xs font-bold leading-tight">Nu</div>
+                  <div class="text-xs font-extrabold leading-tight">Nu</div>
                   <div class="text-[10px] text-stone-500">Thuý Nguyên</div>
                 </div>
               </div>
-              <span id="p2JailBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">JAIL</span>
+              <span id="p2JailBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">TÙ</span>
             </div>
-            <div class="text-lg font-extrabold text-pink-700"><span id="p2Cash">1500</span> LC</div>
-            <div class="text-[10px] text-stone-500 flex justify-between mt-1">
-              <span>Props: <b id="p2PropsCount">0</b></span>
-              <span>Cards: <b id="p2CardsCount">0</b></span>
+            <div class="text-lg font-black text-pink-700"><span id="p2Cash">1500</span> LC</div>
+            <div class="text-[10px] text-stone-500 flex justify-between mt-1 font-semibold">
+              <span>Đất: <b id="p2PropsCount">0</b></span>
+              <span>Thẻ tù: <b id="p2CardsCount">0</b></span>
             </div>
           </div>
         </div>
 
         <!-- Selected Tile Inspector & Property Management -->
-        <div id="tileInspector" class="bg-[#fffdf9] border-2 border-[#3c342e] rounded-2xl p-4 shadow-sm">
+        <div id="tileInspector" class="bg-[#fffdf9] border-2 border-[#3c342e] rounded-2xl p-4 shadow-lg">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Tile Deed Inspector</span>
-            <span id="inspTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">Click any tile</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Sổ đỏ / Chi tiết ô</span>
+            <span id="inspTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chọn 1 ô trên bàn</span>
           </div>
           <div id="inspBody" class="text-xs text-stone-600">
-            Select any space on the board to view exact rent tiers, upgrade costs, mortgage value, and build/sell controls.
+            Chạm vào bất kỳ ô nào trên bàn cờ 3D để xem giá thuê, xây nhà/khách sạn, thế chấp hoặc chuộc đất.
           </div>
         </div>
 
         <!-- Debt / Bankruptcy Alert Box -->
-        <div id="debtAlertBox" class="hidden bg-red-50 border-2 border-red-500 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-extrabold text-red-800 uppercase mb-1">Debt Resolution Required</div>
+        <div id="debtAlertBox" class="hidden bg-red-50 border-2 border-red-500 rounded-2xl p-4 shadow-lg">
+          <div class="text-xs font-extrabold text-red-800 uppercase mb-1">Cần trả nợ gấp!</div>
           <p id="debtText" class="text-xs text-red-700 mb-3"></p>
           <div class="flex flex-wrap gap-2">
-            <button id="btnPayDebtNow" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Pay Debt</button>
-            <button id="btnDeclareBankruptcy" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold">Declare Bankruptcy</button>
+            <button id="btnPayDebtNow" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Trả nợ ngay</button>
+            <button id="btnDeclareBankruptcy" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-bold">Phá sản rồi!</button>
           </div>
         </div>
 
         <!-- My Properties Quick List -->
-        <div class="bg-[#fffdf9] border-2 border-stone-300 rounded-2xl p-3 shadow-sm">
-          <div class="text-xs font-extrabold text-stone-700 mb-2">Owned Properties (Click to manage)</div>
+        <div class="bg-[#fffdf9] border-2 border-stone-300 rounded-2xl p-3 shadow-lg">
+          <div class="text-xs font-extrabold text-stone-700 mb-2">Đất đai đang sở hữu (Nhấn để quản lý)</div>
           <div id="ownedPropsList" class="max-h-48 overflow-y-auto space-y-1.5 text-xs"></div>
         </div>
       </aside>
@@ -390,7 +576,7 @@
   </div>
 
   <!-- ===================== GENERIC MODAL OVERLAY ===================== -->
-  <div id="actionModal" class="hidden fixed inset-0 z-50 bg-stone-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="actionModal" class="hidden fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="actionModalContent" class="bg-[#fffdf9] border-4 border-[#3c342e] rounded-2xl shadow-2xl max-w-md w-full p-5"></div>
   </div>
 
@@ -400,7 +586,23 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ================= FIREBASE SETUP =================
+    // ================= CHIBI ASSETS + SVG FALLBACK =================
+    const FALLBACK_ALEX_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="18" width="12" height="11" rx="3" fill="#2563eb"/><circle cx="16" cy="11" r="7" fill="#fde6d2"/><path d="M9 10c0-5 3-7 7-7s7 2 7 7c-2-2-4-3-7-3s-5 1-7 3z" fill="#1e293b"/><circle cx="13.5" cy="11.5" r="1.2" fill="#0f172a"/><circle cx="18.5" cy="11.5" r="1.2" fill="#0f172a"/><path d="M14 14.5c1 1 3 1 4 0" stroke="#9a3412" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`);
+    const FALLBACK_NU_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="18" width="12" height="11" rx="3" fill="#db2777"/><circle cx="16" cy="11" r="7" fill="#fde6d2"/><path d="M8 14c0-7 3-11 8-11s8 4 8 11c-2-4-4-6-8-6s-6 2-8 6z" fill="#3b1d14"/><circle cx="13.5" cy="11.5" r="1.2" fill="#0f172a"/><circle cx="18.5" cy="11.5" r="1.2" fill="#0f172a"/><path d="M14 14.5c1 1 3 1 4 0" stroke="#9a3412" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`);
+
+    function wireChibiFallback(imgEl, isAlex) {
+      if (!imgEl) return;
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = isAlex ? FALLBACK_ALEX_SVG : FALLBACK_NU_SVG;
+      };
+    }
+    wireChibiFallback(document.getElementById('lobbyAlexImg'), true);
+    wireChibiFallback(document.getElementById('lobbyNuImg'), false);
+    wireChibiFallback(document.getElementById('hudAlexImg'), true);
+    wireChibiFallback(document.getElementById('hudNuImg'), false);
+
+    // ================= FIREBASE SETUP (PRESERVED) =================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'loveopoly-alex-nu';
     let db = null, auth = null, user = null;
     let isOnlineMode = false;
@@ -421,16 +623,16 @@
           await signInAnonymously(auth);
         }
         user = auth.currentUser;
-        fbStatus.textContent = 'Firebase Ready! Create or Join a room across devices.';
+        fbStatus.textContent = 'Firebase đã sẵn sàng! Tạo hoặc vào phòng từ 2 máy.';
         fbStatus.className = 'text-xs text-emerald-700 font-semibold mt-2';
       } else {
-        fbStatus.textContent = 'Firebase config not detected — Hotseat Demo Mode is ready.';
+        fbStatus.textContent = 'Không tìm thấy cấu hình Firebase — Chơi chung 1 máy sẵn sàng.';
       }
     } catch (err) {
-      fbStatus.textContent = 'Offline / Demo Mode ready (Firebase unavailable).';
+      fbStatus.textContent = 'Đang chạy chế độ Offline / Chơi thử trên 1 máy.';
     }
 
-    // ================= AUTHENTIC 40-SPACE BOARD DATA =================
+    // ================= AUTHENTIC 40-SPACE BOARD DATA (VIETNAMESE + MINIATURES) =================
     const COLOR_MAP = {
       brown: '#92400e',
       lightblue: '#38bdf8',
@@ -445,135 +647,148 @@
     };
 
     const BOARD = [
-      { id:0, name:'GO: CTXH Basecamp', type:'go', icon:'🏁', tag:'Verified Milestone', note:'Collect +200 LC passing or landing.' },
-      { id:1, name:'Đại Hội Đội 2025', type:'prop', group:'brown', price:60, build:50, rent:[2,4,10,30,90,160,250], icon:'📋', tag:'Verified Shared Milestone' },
-      { id:2, name:'Community Chest', type:'chest', icon:'🎁', tag:'Card Deck' },
-      { id:3, name:'Rạp Xiếc Gia Định', type:'prop', group:'brown', price:60, build:50, rent:[4,8,20,60,180,320,450], icon:'🎪', tag:'Verified First Date' },
-      { id:4, name:'Snack & Bánh Su Tax', type:'tax', amount:200, icon:'🥐', tag:'Tax' },
-      { id:5, name:'Ride 1: Phố Đi Bộ', type:'transit', group:'transit', price:200, icon:'🛵', tag:'Verified Night Ride' },
-      { id:6, name:'Jollibee', type:'prop', group:'lightblue', price:100, build:50, rent:[6,12,30,90,270,400,550], icon:'🍗', tag:"Alex's Frequent Spot" },
-      { id:7, name:'Chance', type:'chance', icon:'❓', tag:'Card Deck' },
-      { id:8, name:'Trà Sữa Thăng Hoa', type:'prop', group:'lightblue', price:100, build:50, rent:[6,12,30,90,270,400,550], icon:'🧋', tag:"Alex's Frequent Spot" },
-      { id:9, name:'Cá Viên Chiên Cart', type:'prop', group:'lightblue', price:120, build:50, rent:[8,16,40,100,300,450,600], icon:'🍢', tag:"Nu's Favorite Snack" },
-      { id:10, name:'Jail / Just Visiting', type:'jail', icon:'🏸', tag:'Space 10' },
-      { id:11, name:'Dookki', type:'prop', group:'pink', price:140, build:100, rent:[10,20,50,150,450,625,750], icon:'🍲', tag:"Alex's Frequent Spot" },
-      { id:12, name:'The Flob vs Obito', type:'utility', group:'utility', price:150, icon:'🎧', tag:'Music Utility' },
-      { id:13, name:'Spicy Box', type:'prop', group:'pink', price:140, build:100, rent:[10,20,50,150,450,625,750], icon:'🌶️', tag:"Alex's Frequent Spot" },
-      { id:14, name:'Lài Lục Bảo Trân Châu Đen', type:'prop', group:'pink', price:160, build:100, rent:[12,24,60,180,500,700,900], icon:'🍵', tag:"Nu's Favorite Drink" },
-      { id:15, name:'Ride 2: District 1', type:'transit', group:'transit', price:200, icon:'🌃', tag:'Verified Night Ride' },
-      { id:16, name:'Tian Long', type:'prop', group:'orange', price:180, build:100, rent:[14,28,70,200,550,750,950], icon:'🐉', tag:"Alex's Frequent Spot" },
-      { id:17, name:'Community Chest', type:'chest', icon:'🎁', tag:'Card Deck' },
-      { id:18, name:'Lẩu Bò Trăm Rưỡi', type:'prop', group:'orange', price:180, build:100, rent:[14,28,70,200,550,750,950], icon:'🥩', tag:"Alex's Frequent Spot" },
-      { id:19, name:'Bún Bò / Bún Chả', type:'prop', group:'orange', price:200, build:100, rent:[16,32,80,220,600,800,1000], icon:'🍜', tag:"Nu's Favorite Dishes" },
-      { id:20, name:'Free Night Ride', type:'free', icon:'🌙', tag:'Free Parking' },
-      { id:21, name:'Nintendo Switch Hub', type:'prop', group:'red', price:220, build:150, rent:[18,36,90,250,700,875,1050], icon:'🎮', tag:'Verified Shared Game' },
-      { id:22, name:'Chance', type:'chance', icon:'❓', tag:'Card Deck' },
-      { id:23, name:'Liên Quân Arena', type:'prop', group:'red', price:220, build:150, rent:[18,36,90,250,700,875,1050], icon:'⚔️', tag:'Verified Shared Game' },
-      { id:24, name:'Karaoke Music Box', type:'prop', group:'red', price:240, build:150, rent:[20,40,100,300,750,925,1100], icon:'🎤', tag:'Verified Shared Activity' },
-      { id:25, name:'Ride 3: Ba Son Route', type:'transit', group:'transit', price:200, icon:'🌉', tag:'Verified Night Ride' },
-      { id:26, name:'Emart', type:'prop', group:'yellow', price:260, build:150, rent:[22,44,110,330,800,975,1150], icon:'🛒', tag:"Alex's Frequent Spot" },
-      { id:27, name:'Gigamall', type:'prop', group:'yellow', price:260, build:150, rent:[22,44,110,330,800,975,1150], icon:'🏬', tag:"Alex's Frequent Spot" },
-      { id:28, name:'Double Take Radio', type:'utility', group:'utility', price:150, icon:'📻', tag:'Music Utility' },
-      { id:29, name:'Movie Night Couch', type:'prop', group:'yellow', price:280, build:150, rent:[24,48,120,360,850,1025,1200], icon:'🍿', tag:'Verified Shared Activity' },
-      { id:30, name:'Go To Jail', type:'gotojail', icon:'🚨', tag:'Badminton Court!' },
-      { id:31, name:'Đà Lạt Trip #1', type:'prop', group:'green', price:300, build:200, rent:[26,52,130,390,900,1100,1275], icon:'🌲', tag:'Verified Motorcycle Trip' },
-      { id:32, name:'Đà Lạt Trip #2', type:'prop', group:'green', price:300, build:200, rent:[26,52,130,390,900,1100,1275], icon:'⛰️', tag:'Verified Motorcycle Trip' },
-      { id:33, name:'Community Chest', type:'chest', icon:'🎁', tag:'Card Deck' },
-      { id:34, name:'Vùng Đất Kỳ Bí Stage', type:'prop', group:'green', price:320, build:200, rent:[28,56,140,450,1000,1200,1400], icon:'✨', tag:'Verified First Date Show' },
-      { id:35, name:'Ride 4: Homeward', type:'transit', group:'transit', price:200, icon:'🛵', tag:'Verified Night Ride' },
-      { id:36, name:'Chance', type:'chance', icon:'❓', tag:'Card Deck' },
-      { id:37, name:'Ba Son Bridge', type:'prop', group:'darkblue', price:350, build:200, rent:[35,70,175,500,1100,1300,1500], icon:'💍', tag:'2nd Confession + Ring' },
-      { id:38, name:'Spontaneous Spending', type:'tax', amount:100, icon:'💸', tag:'Tax' },
-      { id:39, name:'Landmark 81', type:'prop', group:'darkblue', price:400, build:200, rent:[50,100,200,600,1400,1700,2000], icon:'🏙️', tag:"Alex's Frequent Spot" }
+      { id:0, name:'Bắt đầu: CTXH', type:'go', icon:'🏁', tag:'Cột mốc thật', note:'Đi qua hoặc đáp trúng nhận +200 LC.' },
+      { id:1, name:'Đại Hội Đội 2025', type:'prop', group:'brown', price:60, build:50, rent:[2,4,10,30,90,160,250], icon:'📋', tag:'Cùng làm BTC' },
+      { id:2, name:'Khí Vận', type:'chest', icon:'🎁', tag:'Rút thẻ' },
+      { id:3, name:'Rạp Xiếc Gia Định', type:'prop', group:'brown', price:60, build:50, rent:[4,8,20,60,180,320,450], icon:'🎪', tag:'Buổi hẹn đầu tiên' },
+      { id:4, name:'Thuế Bánh Su', type:'tax', amount:200, icon:'🥐', tag:'Thuế' },
+      { id:5, name:'Ride 1: Phố Đi Bộ', type:'transit', group:'transit', price:200, icon:'🛵', tag:'Chạy xe đêm' },
+      { id:6, name:'Jollibee', type:'prop', group:'lightblue', price:100, build:50, rent:[6,12,30,90,270,400,550], icon:'🍗', tag:'Quán quen Alex', mini:'shop', miniColor:'#dc2626' },
+      { id:7, name:'Cơ Hội', type:'chance', icon:'❓', tag:'Rút thẻ' },
+      { id:8, name:'Trà Sữa Thăng Hoa', type:'prop', group:'lightblue', price:100, build:50, rent:[6,12,30,90,270,400,550], icon:'🧋', tag:'Quán quen Alex', mini:'shop', miniColor:'#f59e0b' },
+      { id:9, name:'Cá Viên Chiên', type:'prop', group:'lightblue', price:120, build:50, rent:[8,16,40,100,300,450,600], icon:'🍢', tag:'Món Nu thích' },
+      { id:10, name:'Tù / Thăm Tù', type:'jail', icon:'🏸', tag:'Ô 10' },
+      { id:11, name:'Dookki', type:'prop', group:'pink', price:140, build:100, rent:[10,20,50,150,450,625,750], icon:'🍲', tag:'Quán quen Alex', mini:'shop', miniColor:'#ea580c' },
+      { id:12, name:'The Flob vs Obito', type:'utility', group:'utility', price:150, icon:'🎧', tag:'Tiện ích nhạc' },
+      { id:13, name:'Spicy Box', type:'prop', group:'pink', price:140, build:100, rent:[10,20,50,150,450,625,750], icon:'🌶️', tag:'Quán quen Alex', mini:'shop', miniColor:'#e11d48' },
+      { id:14, name:'Lài Lục Bảo Trân Châu Đen', type:'prop', group:'pink', price:160, build:100, rent:[12,24,60,180,500,700,900], icon:'🍵', tag:'Món Nu thích' },
+      { id:15, name:'Ride 2: Quận 1', type:'transit', group:'transit', price:200, icon:'🌃', tag:'Chạy xe đêm' },
+      { id:16, name:'Tian Long', type:'prop', group:'orange', price:180, build:100, rent:[14,28,70,200,550,750,950], icon:'🐉', tag:'Quán quen Alex' },
+      { id:17, name:'Khí Vận', type:'chest', icon:'🎁', tag:'Rút thẻ' },
+      { id:18, name:'Lẩu Bò Trăm Rưỡi', type:'prop', group:'orange', price:180, build:100, rent:[14,28,70,200,550,750,950], icon:'🥩', tag:'Quán quen Alex', mini:'shop', miniColor:'#991b1b' },
+      { id:19, name:'Bún Bò / Bún Chả', type:'prop', group:'orange', price:200, build:100, rent:[16,32,80,220,600,800,1000], icon:'🍜', tag:'Món Nu thích' },
+      { id:20, name:'Dạo Phố Free', type:'free', icon:'🌙', tag:'Nghỉ ngơi' },
+      { id:21, name:'Nintendo Switch', type:'prop', group:'red', price:220, build:150, rent:[18,36,90,250,700,875,1050], icon:'🎮', tag:'Chơi chung' },
+      { id:22, name:'Cơ Hội', type:'chance', icon:'❓', tag:'Rút thẻ' },
+      { id:23, name:'Liên Quân Arena', type:'prop', group:'red', price:220, build:150, rent:[18,36,90,250,700,875,1050], icon:'⚔️', tag:'Chơi chung' },
+      { id:24, name:'Karaoke Music Box', type:'prop', group:'red', price:240, build:150, rent:[20,40,100,300,750,925,1100], icon:'🎤', tag:'Đi chung' },
+      { id:25, name:'Ride 3: Ba Son', type:'transit', group:'transit', price:200, icon:'🌉', tag:'Chạy xe đêm' },
+      { id:26, name:'Emart', type:'prop', group:'yellow', price:260, build:150, rent:[22,44,110,330,800,975,1150], icon:'🛒', tag:'Nơi quen Alex', mini:'mall', miniColor:'#eab308' },
+      { id:27, name:'Gigamall', type:'prop', group:'yellow', price:260, build:150, rent:[22,44,110,330,800,975,1150], icon:'🏬', tag:'Nơi quen Alex', mini:'mall', miniColor:'#2563eb' },
+      { id:28, name:'Double Take Radio', type:'utility', group:'utility', price:150, icon:'📻', tag:'Tiện ích nhạc' },
+      { id:29, name:'Movie Night Couch', type:'prop', group:'yellow', price:280, build:150, rent:[24,48,120,360,850,1025,1200], icon:'🍿', tag:'Xem phim chung' },
+      { id:30, name:'Đi Tù Nha!', type:'gotojail', icon:'🚨', tag:'Sân cầu lông!' },
+      { id:31, name:'Đà Lạt Trip #1', type:'prop', group:'green', price:300, build:200, rent:[26,52,130,390,900,1100,1275], icon:'🌲', tag:'Phượt xe máy' },
+      { id:32, name:'Đà Lạt Trip #2', type:'prop', group:'green', price:300, build:200, rent:[26,52,130,390,900,1100,1275], icon:'⛰️', tag:'Phượt xe máy' },
+      { id:33, name:'Khí Vận', type:'chest', icon:'🎁', tag:'Rút thẻ' },
+      { id:34, name:'Vùng Đất Kỳ Bí', type:'prop', group:'green', price:320, build:200, rent:[28,56,140,450,1000,1200,1400], icon:'✨', tag:'Vở xiếc hẹn đầu' },
+      { id:35, name:'Ride 4: Về Nhà', type:'transit', group:'transit', price:200, icon:'🛵', tag:'Chạy xe đêm' },
+      { id:36, name:'Cơ Hội', type:'chance', icon:'❓', tag:'Rút thẻ' },
+      { id:37, name:'Cầu Ba Son', type:'prop', group:'darkblue', price:350, build:200, rent:[35,70,175,500,1100,1300,1500], icon:'💍', tag:'Tỏ tình lần 2 + nhẫn', mini:'bason' },
+      { id:38, name:'Thuế Mua Sắm', type:'tax', amount:100, icon:'💸', tag:'Thuế' },
+      { id:39, name:'Landmark 81', type:'prop', group:'darkblue', price:400, build:200, rent:[50,100,200,600,1400,1700,2000], icon:'🏙️', tag:'Nơi quen Alex', mini:'lm81' }
     ];
 
     const GROUP_IDS = {
-      brown: [1,3],
-      lightblue: [6,8,9],
-      pink: [11,13,14],
-      orange: [16,18,19],
-      red: [21,23,24],
-      yellow: [26,27,29],
-      green: [31,32,34],
-      darkblue: [37,39]
+      brown: [1,3], lightblue: [6,8,9], pink: [11,13,14], orange: [16,18,19],
+      red: [21,23,24], yellow: [26,27,29], green: [31,32,34], darkblue: [37,39]
     };
 
-    // ================= 20 CHANCE & 20 COMMUNITY CHEST CARDS =================
+    // ================= 20 CƠ HỘI + 20 KHÍ VẬN (VIETNAMESE) =================
     const CHANCE_CARDS = [
-      { text:'Advance to GO (CTXH Basecamp). Collect +200 LC!', act:'moveTo', pos:0, collectGo:true },
-      { text:'Advance to Landmark 81 (Space 39).', act:'moveTo', pos:39, collectGo:true },
-      { text:'Advance to Ba Son Bridge — site of the second confession & ring!', act:'moveTo', pos:37, collectGo:true },
-      { text:'Advance to Đà Lạt Highway Trip #1!', act:'moveTo', pos:31, collectGo:true },
-      { text:'Night Ride Shortcut! Advance to nearest Ride space.', act:'nearestTransit' },
-      { text:'Playlist Detour! Advance to nearest Utility space.', act:'nearestUtility' },
-      { text:'The Bánh Su Incident: someone ate ALL of them at Rạp Xiếc Gia Định. Pay 100 LC.', act:'pay', amt:100 },
-      { text:'Go Back 3 Spaces immediately.', act:'moveRel', delta:-3 },
-      { text:'Go Directly to Jail (Badminton Court)! Do not pass GO.', act:'jail' },
-      { text:'Get Out of Jail Free card! Keep it for later.', act:'jailCard' },
-      { text:'Memory Upkeep: Pay 25 LC per Memory and 100 LC per Core Memory.', act:'repairs', h:25, ht:100 },
-      { text:'Late-night District 1 speeding fine. Pay 50 LC.', act:'pay', amt:50 },
-      { text:'Advance to Ride 1: Phố Đi Bộ.', act:'moveTo', pos:5, collectGo:true },
-      { text:'Advance to Dookki.', act:'moveTo', pos:11, collectGo:true },
-      { text:'CTXH BTC budget refund! Collect +50 LC.', act:'gain', amt:50 },
-      { text:'CAM Concert "Đi Về Nhà" Encore Bonus! Collect +150 LC.', act:'gain', amt:150 },
-      { text:'Treat your opponent to milk tea! Pay 50 LC to the other player.', act:'payOpp', amt:50 },
-      { text:'Advance to Tian Long.', act:'moveTo', pos:16, collectGo:true },
-      { text:'Gigamall flash coupon! Collect +100 LC.', act:'gain', amt:100 },
-      { text:'Arcade Bonus! Launch a quick Couple Mini-Game for bonus LC!', act:'minigame' }
+      { text:'Tiến thẳng về ô Bắt đầu: CTXH! Nhận +200 LC.', act:'moveTo', pos:0, collectGo:true },
+      { text:'Tiến tới Landmark 81 (Ô 39).', act:'moveTo', pos:39, collectGo:true },
+      { text:'Tiến thẳng tới Cầu Ba Son — nơi tỏ tình lần 2 & chiếc nhẫn!', act:'moveTo', pos:37, collectGo:true },
+      { text:'Phượt thẳng tới Đà Lạt Trip #1!', act:'moveTo', pos:31, collectGo:true },
+      { text:'Đi tắt xe đêm! Tới tuyến Ride gần nhất.', act:'nearestTransit' },
+      { text:'Đổi playlist! Tới ô Tiện ích nhạc gần nhất.', act:'nearestUtility' },
+      { text:'Sự cố bánh su: ai đó ăn hết sạch ở Rạp Xiếc Gia Định! Nộp phạt 100 LC.', act:'pay', amt:100 },
+      { text:'Lùi lại 3 ô ngay lập tức.', act:'moveRel', delta:-3 },
+      { text:'Bị tóm rồi! Vô tù (Sân cầu lông) ngay, không nhận 200 LC.', act:'jail' },
+      { text:'Thẻ Ra Tù Miễn Phí! Cất kỹ để dùng sau nha.', act:'jailCard' },
+      { text:'Bảo trì kỷ niệm: Đóng 25 LC mỗi Nhà và 100 LC mỗi Khách sạn.', act:'repairs', h:25, ht:100 },
+      { text:'Phạt chạy xe đêm Quận 1 hơi lẹ. Đóng 50 LC.', act:'pay', amt:50 },
+      { text:'Chạy xe tới Ride 1: Phố Đi Bộ.', act:'moveTo', pos:5, collectGo:true },
+      { text:'Ghé ăn Dookki (Ô 11).', act:'moveTo', pos:11, collectGo:true },
+      { text:'Hoàn quỹ BTC CTXH! Nhận +50 LC.', act:'gain', amt:50 },
+      { text:'Thưởng vé CAM Concert "Đi Về Nhà"! Nhận +150 LC.', act:'gain', amt:150 },
+      { text:'Bao đối thủ uống trà sữa! Trả 50 LC cho người kia.', act:'payOpp', amt:50 },
+      { text:'Ghé ăn lẩu Tian Long (Ô 16).', act:'moveTo', pos:16, collectGo:true },
+      { text:'Mã giảm giá bất ngờ ở Gigamall! Nhận +100 LC.', act:'gain', amt:100 },
+      { text:'Giờ giải lao! Mở Trò vui bên lề kiếm thêm ít LC!', act:'minigame' }
     ];
 
     const CHEST_CARDS = [
-      { text:'Advance to GO (CTXH Basecamp). Collect +200 LC!', act:'moveTo', pos:0, collectGo:true },
-      { text:'Bank error in your favor! Collect +200 LC.', act:'gain', amt:200 },
-      { text:'Eating well on a tight budget: Pay 50 LC.', act:'pay', amt:50 },
-      { text:'Trà Thanh Hoa boost! Collect +50 LC.', act:'gain', amt:50 },
-      { text:'Get Out of Jail Free card! Keep it.', act:'jailCard' },
-      { text:'Nu got invited to play badminton with other people again! Go to Jail.', act:'jail' },
-      { text:'Lài Lục Bảo Trân Châu Đen craving! Pay 100 LC.', act:'pay', amt:100 },
-      { text:'Đại Hội Đội 2025 BTC stipend! Collect +100 LC.', act:'gain', amt:100 },
-      { text:'Jollibee combo rebate! Collect +25 LC.', act:'gain', amt:25 },
-      { text:'Badminton court booking fee. Pay 50 LC.', act:'pay', amt:50 },
-      { text:'Sài Gòn Tếu comedy ticket split! Collect +50 LC from opponent.', act:'gainOpp', amt:50 },
-      { text:'Nintendo Switch controller drift repair. Pay 100 LC.', act:'pay', amt:100 },
-      { text:'Double Take playlist royalty bonus! Collect +100 LC.', act:'gain', amt:100 },
-      { text:'Major Memory Maintenance: Pay 40 LC per Memory, 115 LC per Core Memory.', act:'repairs', h:40, ht:115 },
-      { text:'Vùng Đất Kỳ Bí ticket rebate! Collect +100 LC.', act:'gain', amt:100 },
-      { text:'Karaoke Music Box overtime fee. Pay 50 LC.', act:'pay', amt:50 },
-      { text:'Emart cashback bonus! Collect +20 LC.', act:'gain', amt:20 },
-      { text:'Second Confession Ring anniversary bonus! Collect +150 LC.', act:'gain', amt:150 },
-      { text:'Liên Quân MVP prize! Collect +50 LC.', act:'gain', amt:50 },
-      { text:'Spontaneous shopping receipt! Pay 150 LC.', act:'pay', amt:150 }
+      { text:'Tiến thẳng về ô Bắt đầu: CTXH! Nhận +200 LC.', act:'moveTo', pos:0, collectGo:true },
+      { text:'Ngân hàng chuyển nhầm! Nhận ngay +200 LC.', act:'gain', amt:200 },
+      { text:'Ví mỏng nhưng vẫn muốn ăn ngon. Trả 50 LC.', act:'pay', amt:50 },
+      { text:'Nạp năng lượng Trà Thanh Hoa! Nhận +50 LC.', act:'gain', amt:50 },
+      { text:'Thẻ Ra Tù Miễn Phí! Giữ lấy nha.', act:'jailCard' },
+      { text:'Bị rủ đi đánh cầu lông với người khác! Vô tù thôi!', act:'jail' },
+      { text:'Cơn thèm Lài Lục Bảo Trân Châu Đen! Trả 100 LC.', act:'pay', amt:100 },
+      { text:'Phụ cấp BTC Đại Hội Đội 2025! Nhận +100 LC.', act:'gain', amt:100 },
+      { text:'Hoàn tiền combo Jollibee! Nhận +25 LC.', act:'gain', amt:25 },
+      { text:'Phí đặt sân cầu lông. Trả 50 LC.', act:'pay', amt:50 },
+      { text:'Chia tiền vé xem Sài Gòn Tếu! Thu 50 LC từ người kia.', act:'gainOpp', amt:50 },
+      { text:'Sửa cần gạt Nintendo Switch. Trả 100 LC.', act:'pay', amt:100 },
+      { text:'Bản quyền playlist Double Take! Nhận +100 LC.', act:'gain', amt:100 },
+      { text:'Nâng cấp nhà cửa lớn: Đóng 40 LC/Nhà, 115 LC/Khách sạn.', act:'repairs', h:40, ht:115 },
+      { text:'Hoàn vé vở xiếc Vùng Đất Kỳ Bí! Nhận +100 LC.', act:'gain', amt:100 },
+      { text:'Phụ thu giờ hát Karaoke Music Box. Trả 50 LC.', act:'pay', amt:50 },
+      { text:'Hoàn tiền đi siêu thị Emart! Nhận +20 LC.', act:'gain', amt:20 },
+      { text:'Quà kỷ niệm chiếc nhẫn Cầu Ba Son! Nhận +150 LC.', act:'gain', amt:150 },
+      { text:'Thưởng MVP Liên Quân! Nhận +50 LC.', act:'gain', amt:50 },
+      { text:'Hóa đơn mua sắm bất ngờ! Trả 150 LC.', act:'pay', amt:150 }
     ];
 
-    // ================= INITIAL GAME STATE =================
+    // ================= INITIAL GAME STATE (PRESERVED) =================
     function createInitialState() {
       const props = {};
       BOARD.forEach(t => {
         if (t.type === 'prop' || t.type === 'transit' || t.type === 'utility') {
-          props[t.id] = { owner: null, houses: 0, mortgaged: false }; // houses: 0-4, 5 = hotel
+          props[t.id] = { owner: null, houses: 0, mortgaged: false };
         }
       });
       return {
-        turn: 0, // 0 = Alex, 1 = Nu
-        turnId: 1,
-        phase: 'roll', // 'roll' | 'after' | 'debt' | 'over'
-        dice: [1, 1],
-        doublesCount: 0,
-        lastRollWasDouble: false,
-        bankHouses: 32,
-        bankHotels: 12,
-        props,
+        turn: 0, turnId: 1, phase: 'roll',
+        dice: [1, 1], doublesCount: 0, lastRollWasDouble: false,
+        bankHouses: 32, bankHotels: 12, props,
         players: [
           { id:0, name:'Alex', real:'Quỳnh Anh', cash:1500, pos:0, inJail:false, jailTries:0, jailCards:0, bankrupt:false, stats:{ rentPaid:0, auctionsWon:0, jailVisits:0 } },
           { id:1, name:'Nu', real:'Thuý Nguyên', cash:1500, pos:0, inJail:false, jailTries:0, jailCards:0, bankrupt:false, stats:{ rentPaid:0, auctionsWon:0, jailVisits:0 } }
         ],
-        debt: null, // { debtor, creditor (-1 bank, 0, 1), amount }
-        logs: ['Welcome to LOVEOPOLY: Alex × Nu! Starting cash: 1,500 LC each.'],
+        debt: null,
+        logs: ['Chào mừng tới LOVEOPOLY 3D! Mỗi người khởi đầu 1,500 LC.'],
         winner: null
       };
     }
 
     let state = createInitialState();
+    let isAnimatingMove = false;
+
+    // ================= 3D DICE BUILDER =================
+    const PIP_LAYOUTS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+    const DIE_ROT = { 1:[0,0], 2:[0,-90], 3:[-90,0], 4:[90,0], 5:[0,90], 6:[0,180] };
+    let dieSpinCount = 0;
+
+    function buildDie3D(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const faces = [{c:'f1',v:1},{c:'f2',v:2},{c:'f3',v:3},{c:'f4',v:4},{c:'f5',v:5},{c:'f6',v:6}];
+      el.innerHTML = faces.map(f => {
+        const cells = Array.from({length:9}, (_,i) =>
+          PIP_LAYOUTS[f.v].includes(i) ? `<span class="pip ${f.v===1?'red':''}"></span>` : '<span></span>'
+        ).join('');
+        return `<div class="die-face ${f.c}">${cells}</div>`;
+      }).join('');
+    }
+    function setDieRotation(id, value, animate = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const [rx, ry] = DIE_ROT[value] || [0,0];
+      if (animate) dieSpinCount += 720;
+      el.style.transform = `rotateX(${dieSpinCount + rx}deg) rotateY(${dieSpinCount + ry}deg)`;
+    }
 
     // ================= STATE SYNC (FIREBASE + HOTSEAT) =================
     async function saveState() {
@@ -585,15 +800,12 @@
       }
       render();
     }
-
     function logMsg(msg) {
       state.logs.unshift(msg);
       if (state.logs.length > 40) state.logs.pop();
     }
-
     function isMyTurn() {
-      if (!isOnlineMode) return true;
-      return state.turn === localPlayerId;
+      return !isOnlineMode || state.turn === localPlayerId;
     }
 
     // ================= GRID POSITION MAPPING (11x11) =================
@@ -608,10 +820,9 @@
       return { row: 1 + (id - 30), col: 11 };
     }
 
-    // ================= RENDER BOARD & UI =================
+    // ================= RENDER BOARD & 3D MINIATURES =================
     function buildBoardDOM() {
       const boardEl = document.getElementById('monopolyBoard');
-      // Remove existing tiles if re-building
       boardEl.querySelectorAll('.tile').forEach(el => el.remove());
 
       BOARD.forEach(tile => {
@@ -624,9 +835,16 @@
         div.addEventListener('click', () => inspectTile(tile.id));
 
         const hasBar = tile.group && COLOR_MAP[tile.group];
+        let miniHtml = '';
+        if (tile.mini === 'lm81') miniHtml = `<div class="mini-landmark"><div class="mini-lm81"></div></div>`;
+        else if (tile.mini === 'bason') miniHtml = `<div class="mini-landmark"><div class="mini-bason"></div></div>`;
+        else if (tile.mini === 'shop') miniHtml = `<div class="mini-landmark"><div class="mini-shop" style="background:${tile.miniColor}"></div></div>`;
+        else if (tile.mini === 'mall') miniHtml = `<div class="mini-landmark"><div class="mini-mall" style="background:${tile.miniColor}"></div></div>`;
+
         div.innerHTML = `
           ${hasBar ? `<div class="tile-color-bar" id="bar-${tile.id}" style="background:${COLOR_MAP[tile.group]}"></div>` : ''}
-          <div class="tile-icon">${tile.icon || ''}</div>
+          ${miniHtml}
+          <div class="tile-icon">${tile.mini ? '' : (tile.icon || '')}</div>
           <div class="tile-name">${tile.name}</div>
           ${tile.price ? `<div class="tile-price">${tile.price} LC</div>` : (tile.amount ? `<div class="tile-price">-${tile.amount} LC</div>` : '<div class="h-1"></div>')}
           <div class="token-layer" id="tokens-${tile.id}"></div>
@@ -636,12 +854,27 @@
       });
     }
 
+    function createChibiNode(p, hopping = false) {
+      const wrap = document.createElement('div');
+      wrap.className = `chibi-standee ${hopping ? 'hop' : ''}`;
+      const shadow = document.createElement('div');
+      shadow.className = 'chibi-shadow';
+      const badge = document.createElement('div');
+      badge.className = 'chibi-badge';
+      badge.style.background = p.id === 0 ? '#2563eb' : '#db2777';
+      badge.textContent = p.name;
+      const img = document.createElement('img');
+      img.src = p.id === 0 ? 'assets/01_official_chibi/alex_chibi_official.png' : 'assets/01_official_chibi/nu_chibi_official.png';
+      img.alt = p.name;
+      wireChibiFallback(img, p.id === 0);
+      wrap.append(shadow, badge, img);
+      return wrap;
+    }
+
     function render() {
-      // Update bank counts
       document.getElementById('bankHouses').textContent = state.bankHouses;
       document.getElementById('bankHotels').textContent = state.bankHotels;
 
-      // Update player cards
       const p1 = state.players[0], p2 = state.players[1];
       document.getElementById('p1Cash').textContent = p1.cash;
       document.getElementById('p2Cash').textContent = p2.cash;
@@ -655,17 +888,15 @@
       document.getElementById('cardP1').style.borderColor = state.turn === 0 ? '#2563eb' : '#d6d3d1';
       document.getElementById('cardP2').style.borderColor = state.turn === 1 ? '#db2777' : '#d6d3d1';
 
-      // Dice
-      document.getElementById('die1').textContent = state.dice[0];
-      document.getElementById('die2').textContent = state.dice[1];
+      setDieRotation('die1', state.dice[0], false);
+      setDieRotation('die2', state.dice[1], false);
 
-      // Turn Banner & Buttons
       const cur = state.players[state.turn];
       const tb = document.getElementById('turnBanner');
-      tb.textContent = `${cur.name}'s Turn` + (cur.inJail ? ` (JAIL ${cur.jailTries}/3)` : '');
-      tb.className = `px-3 py-1 rounded-full text-white text-xs font-bold shadow ${state.turn === 0 ? 'bg-blue-600' : 'bg-pink-600'}`;
+      tb.textContent = (state.turn === 0 ? 'Tới lượt Alex rồi!' : 'Tới lượt Nu nè!') + (cur.inJail ? ` (TÙ ${cur.jailTries}/3)` : '');
+      tb.className = `px-3 py-1 rounded-full text-white text-[11px] font-extrabold shadow-lg border border-white/25 ${state.turn === 0 ? 'bg-blue-600' : 'bg-pink-600'}`;
 
-      const canAct = isMyTurn() && state.phase !== 'over';
+      const canAct = isMyTurn() && state.phase !== 'over' && !isAnimatingMove;
       document.getElementById('btnRollDice').classList.toggle('hidden', !(state.phase === 'roll' && !cur.inJail && canAct));
       document.getElementById('btnEndTurn').classList.toggle('hidden', !(state.phase === 'after' && canAct));
 
@@ -677,20 +908,18 @@
         jc.classList.add('hidden');
       }
 
-      // Debt box
       const debtBox = document.getElementById('debtAlertBox');
       if (state.debt && state.phase === 'debt') {
         debtBox.classList.remove('hidden');
         const debtor = state.players[state.debt.debtor];
-        const credName = state.debt.creditor === -1 ? 'the Bank' : state.players[state.debt.creditor].name;
-        document.getElementById('debtText').textContent = `${debtor.name} owes ${state.debt.amount} LC to ${credName}. Sell buildings, mortgage properties, or declare bankruptcy.`;
+        const credName = state.debt.creditor === -1 ? 'Ngân hàng' : state.players[state.debt.creditor].name;
+        document.getElementById('debtText').textContent = `${debtor.name} đang nợ ${state.debt.amount} LC cho ${credName}. Hãy bán nhà, thế chấp đất hoặc tuyên bố phá sản.`;
         document.getElementById('btnPayDebtNow').disabled = debtor.cash < state.debt.amount;
         document.getElementById('btnPayDebtNow').className = `px-3 py-1.5 rounded-lg text-white text-xs font-bold ${debtor.cash >= state.debt.amount ? 'bg-emerald-600' : 'bg-stone-400 cursor-not-allowed'}`;
       } else {
         debtBox.classList.add('hidden');
       }
 
-      // Clear & re-draw tokens, ownership dots, houses, mortgages
       BOARD.forEach(t => {
         const tokLayer = document.getElementById(`tokens-${t.id}`);
         if (tokLayer) tokLayer.innerHTML = '';
@@ -700,6 +929,8 @@
         const ps = state.props[t.id];
         if (ps) {
           tileEl.classList.toggle('mortgaged', ps.mortgaged);
+          tileEl.classList.toggle('owned-p1', ps.owner === 0);
+          tileEl.classList.toggle('owned-p2', ps.owner === 1);
           if (ps.owner !== null) {
             ownerDot.classList.remove('hidden');
             ownerDot.style.background = ps.owner === 0 ? '#2563eb' : '#db2777';
@@ -707,8 +938,8 @@
             ownerDot.classList.add('hidden');
           }
           if (bar) {
-            if (ps.houses === 5) bar.innerHTML = `<div class="core-pip" title="Core Memory (Hotel)"></div>`;
-            else bar.innerHTML = Array(ps.houses).fill(`<div class="mem-pip" title="Memory (House)"></div>`).join('');
+            if (ps.houses === 5) bar.innerHTML = `<div class="core-pip" title="Khách sạn (Core Memory)"></div>`;
+            else bar.innerHTML = Array(ps.houses).fill(`<div class="mem-pip" title="Nhà (Memory)"></div>`).join('');
           }
         }
       });
@@ -716,28 +947,21 @@
       state.players.forEach(p => {
         if (p.bankrupt) return;
         const tokLayer = document.getElementById(`tokens-${p.pos}`);
-        if (tokLayer) {
-          const el = document.createElement('div');
-          el.className = `player-token ${p.id === 0 ? 'p1' : 'p2'}`;
-          el.textContent = p.id === 0 ? 'A' : 'N';
-          tokLayer.appendChild(el);
-        }
+        if (tokLayer) tokLayer.appendChild(createChibiNode(p, isAnimatingMove && p.id === state.turn));
       });
 
-      // Logs
-      document.getElementById('gameLog').innerHTML = state.logs.map(l => `<div class="border-b border-stone-200/70 pb-0.5">${l}</div>`).join('');
+      document.getElementById('gameLog').innerHTML = state.logs.map(l => `<div class="border-b border-white/10 pb-0.5">${l}</div>`).join('');
 
-      // Owned properties quick list
       const listEl = document.getElementById('ownedPropsList');
       const curOwned = Object.entries(state.props).filter(([,v]) => v.owner === state.turn);
       if (curOwned.length === 0) {
-        listEl.innerHTML = `<div class="text-stone-400 italic">${cur.name} doesn't own any properties yet.</div>`;
+        listEl.innerHTML = `<div class="text-stone-400 italic">${cur.name} chưa sở hữu miếng đất nào.</div>`;
       } else {
         listEl.innerHTML = curOwned.map(([id, v]) => {
           const t = BOARD[Number(id)];
           return `<button onclick="window._inspect(${id})" class="w-full text-left px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-amber-50 flex items-center justify-between">
             <span class="font-semibold truncate"><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:${COLOR_MAP[t.group]||'#999'}"></span>${t.name}</span>
-            <span class="text-[10px] font-bold ${v.mortgaged?'text-red-600':'text-stone-500'}">${v.mortgaged?'MORTGAGED':(v.houses===5?'CORE':(v.houses>0?v.houses+'M':'Base'))}</span>
+            <span class="text-[10px] font-bold ${v.mortgaged?'text-red-600':'text-stone-500'}">${v.mortgaged?'THẾ CHẤP':(v.houses===5?'KS':(v.houses>0?v.houses+' Nhà':'Đất trống'))}</span>
           </button>`;
         }).join('');
       }
@@ -748,7 +972,6 @@
       if (!GROUP_IDS[group]) return false;
       return GROUP_IDS[group].every(id => state.props[id].owner === playerId && !state.props[id].mortgaged);
     }
-
     function calcRent(tileId, diceSum) {
       const t = BOARD[tileId];
       const ps = state.props[tileId];
@@ -767,62 +990,58 @@
       }
       return 0;
     }
-
     function chargePlayer(debtorId, creditorId, amount, reason) {
       const p = state.players[debtorId];
       if (p.cash >= amount) {
         p.cash -= amount;
         if (creditorId >= 0) state.players[creditorId].cash += amount;
         if (creditorId >= 0) p.stats.rentPaid += amount;
-        logMsg(`${p.name} paid ${amount} LC to ${creditorId === -1 ? 'Bank' : state.players[creditorId].name} (${reason}).`);
+        logMsg(`${p.name} trả ${amount} LC cho ${creditorId === -1 ? 'Ngân hàng' : state.players[creditorId].name} (${reason}).`);
       } else {
         state.debt = { debtor: debtorId, creditor: creditorId, amount };
         state.phase = 'debt';
-        logMsg(`⚠️ ${p.name} cannot afford ${amount} LC (${reason})! Must raise funds or declare bankruptcy.`);
+        logMsg(`⚠️ ${p.name} không đủ ${amount} LC (${reason})! Ví tiền đang khóc thầm...`);
       }
     }
 
     // ================= TILE INSPECTOR & BUILDING / MORTGAGE =================
     window._inspect = (id) => inspectTile(id);
     function inspectTile(id) {
-      const t = BOARD[id];
-      const ps = state.props[id];
+      const t = BOARD[id], ps = state.props[id];
       document.getElementById('inspTag').textContent = t.tag || t.type.toUpperCase();
       const body = document.getElementById('inspBody');
       if (!ps) {
-        body.innerHTML = `<div class="font-bold text-sm mb-1">${t.icon} ${t.name}</div><p>${t.note || 'Special board space.'}</p>`;
+        body.innerHTML = `<div class="font-bold text-sm mb-1">${t.icon} ${t.name}</div><p>${t.note || 'Ô đặc biệt trên bàn cờ.'}</p>`;
         return;
       }
-      const ownerName = ps.owner === null ? 'Unowned' : state.players[ps.owner].name;
+      const ownerName = ps.owner === null ? 'Chưa có chủ' : state.players[ps.owner].name;
       const isOwnerTurn = ps.owner === state.turn && isMyTurn();
       let rentHtml = '';
       if (t.type === 'prop') {
         rentHtml = `<div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] bg-stone-50 p-2 rounded-lg my-2 border">
-          <span>Base Rent: <b>${t.rent[0]} LC</b></span><span>Color Set: <b>${t.rent[1]} LC</b></span>
-          <span>1 Memory: <b>${t.rent[2]} LC</b></span><span>2 Memories: <b>${t.rent[3]} LC</b></span>
-          <span>3 Memories: <b>${t.rent[4]} LC</b></span><span>4 Memories: <b>${t.rent[5]} LC</b></span>
-          <span class="col-span-2 text-rose-700">Core Memory (Hotel): <b>${t.rent[6]} LC</b></span>
-          <span class="col-span-2 text-stone-500">Build: ${t.build} LC | Mortgage: ${t.price/2} LC</span>
+          <span>Thuê đất trống: <b>${t.rent[0]} LC</b></span><span>Đủ bộ màu: <b>${t.rent[1]} LC</b></span>
+          <span>1 Nhà: <b>${t.rent[2]} LC</b></span><span>2 Nhà: <b>${t.rent[3]} LC</b></span>
+          <span>3 Nhà: <b>${t.rent[4]} LC</b></span><span>4 Nhà: <b>${t.rent[5]} LC</b></span>
+          <span class="col-span-2 text-rose-700">Khách sạn (Core): <b>${t.rent[6]} LC</b></span>
+          <span class="col-span-2 text-stone-500">Xây: ${t.build} LC | Thế chấp: ${t.price/2} LC</span>
         </div>`;
       } else if (t.type === 'transit') {
-        rentHtml = `<div class="text-[11px] bg-stone-50 p-2 rounded-lg my-2 border">1 Ride: 25 | 2: 50 | 3: 100 | 4: 200 LC • Mortgage: 100 LC</div>`;
+        rentHtml = `<div class="text-[11px] bg-stone-50 p-2 rounded-lg my-2 border">1 tuyến: 25 | 2: 50 | 3: 100 | 4: 200 LC • Thế chấp: 100 LC</div>`;
       } else if (t.type === 'utility') {
-        rentHtml = `<div class="text-[11px] bg-stone-50 p-2 rounded-lg my-2 border">1 Owned: 4× dice | Both: 10× dice • Mortgage: 75 LC</div>`;
+        rentHtml = `<div class="text-[11px] bg-stone-50 p-2 rounded-lg my-2 border">1 ô: 4× xúc xắc | 2 ô: 10× xúc xắc • Thế chấp: 75 LC</div>`;
       }
 
       let btns = '';
-      if (isOwnerTurn && t.type === 'prop') {
-        if (!ps.mortgaged) {
-          btns += `<button onclick="window._build(${id})" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">Build +1</button>`;
-          if (ps.houses > 0) btns += `<button onclick="window._sellBuild(${id})" class="px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] font-bold">Sell -1</button>`;
-        }
+      if (isOwnerTurn && t.type === 'prop' && !ps.mortgaged) {
+        btns += `<button onclick="window._build(${id})" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold">Xây +1</button>`;
+        if (ps.houses > 0) btns += `<button onclick="window._sellBuild(${id})" class="px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] font-bold">Bán -1</button>`;
       }
       if (isOwnerTurn) {
         if (!ps.mortgaged && (t.type !== 'prop' || ps.houses === 0)) {
-          btns += `<button onclick="window._mortgage(${id})" class="px-2.5 py-1 rounded bg-stone-700 text-white text-[11px] font-bold">Mortgage (+${t.price/2})</button>`;
+          btns += `<button onclick="window._mortgage(${id})" class="px-2.5 py-1 rounded bg-stone-700 text-white text-[11px] font-bold">Thế chấp (+${t.price/2})</button>`;
         } else if (ps.mortgaged) {
           const cost = Math.ceil((t.price/2) * 1.1);
-          btns += `<button onclick="window._unmortgage(${id})" class="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold">Unmortgage (-${cost})</button>`;
+          btns += `<button onclick="window._unmortgage(${id})" class="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-bold">Chuộc (-${cost})</button>`;
         }
       }
 
@@ -831,7 +1050,7 @@
           <span class="w-3.5 h-3.5 rounded" style="background:${COLOR_MAP[t.group]}"></span>
           <span class="font-bold text-sm">${t.icon} ${t.name}</span>
         </div>
-        <div class="text-[11px]">Owner: <b>${ownerName}</b> ${ps.mortgaged ? '<span class="text-red-600 font-bold">(MORTGAGED)</span>' : ''} • Price: <b>${t.price} LC</b></div>
+        <div class="text-[11px]">Chủ: <b>${ownerName}</b> ${ps.mortgaged ? '<span class="text-red-600 font-bold">(THẾ CHẤP)</span>' : ''} • Giá: <b>${t.price} LC</b></div>
         ${rentHtml}
         <div class="flex flex-wrap gap-1.5 mt-2">${btns}</div>
       `;
@@ -839,214 +1058,189 @@
 
     window._build = (id) => {
       const t = BOARD[id], ps = state.props[id], p = state.players[state.turn];
-      if (!ownsFullGroup(p.id, t.group)) return showToast('Must own full unmortgaged color group to build!');
+      if (!ownsFullGroup(p.id, t.group)) return showToast('Cần sở hữu đủ bộ màu (chưa thế chấp) mới xây được nha!');
       const groupH = GROUP_IDS[t.group].map(gid => state.props[gid].houses);
-      if (ps.houses >= 5) return showToast('Max Core Memory (Hotel) reached.');
-      if (ps.houses > Math.min(...groupH)) return showToast('Even-building rule: build other properties in this group first!');
-      if (p.cash < t.build) return showToast('Not enough LC!');
+      if (ps.houses >= 5) return showToast('Đã lên Khách sạn (Core Memory) tối đa rồi!');
+      if (ps.houses > Math.min(...groupH)) return showToast('Luật xây đều: hãy xây đều các ô khác trong bộ màu trước!');
+      if (p.cash < t.build) return showToast('Ví không đủ tiền rồi bro ơi!');
       if (ps.houses === 4) {
-        if (state.bankHotels <= 0) return showToast('No Core Memories left in Bank!');
+        if (state.bankHotels <= 0) return showToast('Ngân hàng hết Khách sạn rồi!');
         state.bankHotels--; state.bankHouses += 4;
       } else {
-        if (state.bankHouses <= 0) return showToast('No Memories left in Bank!');
+        if (state.bankHouses <= 0) return showToast('Ngân hàng hết Nhà rồi!');
         state.bankHouses--;
       }
-      p.cash -= t.build;
-      ps.houses++;
-      logMsg(`${p.name} built ${ps.houses===5?'Core Memory (Hotel)':'Memory #'+ps.houses} on ${t.name}!`);
+      p.cash -= t.build; ps.houses++;
+      logMsg(`${p.name} xây ${ps.houses===5?'Khách sạn (Core)':'Nhà #'+ps.houses} ở ${t.name}!`);
       saveState(); inspectTile(id);
     };
 
     window._sellBuild = (id) => {
       const t = BOARD[id], ps = state.props[id], p = state.players[state.turn];
       const groupH = GROUP_IDS[t.group].map(gid => state.props[gid].houses);
-      if (ps.houses < Math.max(...groupH)) return showToast('Even-building rule: sell from highest property in group first!');
+      if (ps.houses < Math.max(...groupH)) return showToast('Luật bán đều: bán từ ô nhiều nhà nhất trước!');
       if (ps.houses === 5) {
-        if (state.bankHouses < 4) return showToast('Not enough Memories in Bank to downgrade hotel.');
+        if (state.bankHouses < 4) return showToast('Ngân hàng không đủ 4 Nhà để hạ cấp Khách sạn.');
         state.bankHotels++; state.bankHouses -= 4;
-      } else {
-        state.bankHouses++;
-      }
+      } else state.bankHouses++;
       ps.houses--;
       const refund = t.build / 2;
       p.cash += refund;
-      logMsg(`${p.name} sold 1 building on ${t.name} for +${refund} LC.`);
+      logMsg(`${p.name} bán 1 công trình ở ${t.name}, thu về +${refund} LC.`);
       saveState(); inspectTile(id);
     };
 
     window._mortgage = (id) => {
       const t = BOARD[id], ps = state.props[id], p = state.players[state.turn];
-      ps.mortgaged = true;
-      p.cash += t.price / 2;
-      logMsg(`${p.name} mortgaged ${t.name} for +${t.price/2} LC.`);
+      ps.mortgaged = true; p.cash += t.price / 2;
+      logMsg(`${p.name} thế chấp ${t.name} (+${t.price/2} LC).`);
       saveState(); inspectTile(id);
     };
 
     window._unmortgage = (id) => {
       const t = BOARD[id], ps = state.props[id], p = state.players[state.turn];
       const cost = Math.ceil((t.price/2) * 1.1);
-      if (p.cash < cost) return showToast(`Need ${cost} LC to unmortgage.`);
-      p.cash -= cost;
-      ps.mortgaged = false;
-      logMsg(`${p.name} unmortgaged ${t.name} for ${cost} LC.`);
+      if (p.cash < cost) return showToast(`Cần ${cost} LC để chuộc lại đất nha.`);
+      p.cash -= cost; ps.mortgaged = false;
+      logMsg(`${p.name} chuộc lại ${t.name} (-${cost} LC).`);
       saveState(); inspectTile(id);
     };
 
-    // ================= MODALS (TOAST, BUY, AUCTION, CARD) =================
+    // ================= MODALS =================
     const modal = document.getElementById('actionModal');
     const modalContent = document.getElementById('actionModalContent');
     function openModal(html) { modalContent.innerHTML = html; modal.classList.remove('hidden'); }
     function closeModal() { modal.classList.add('hidden'); }
     function showToast(msg) {
-      openModal(`<div class="text-sm font-bold mb-3">${msg}</div><button onclick="document.getElementById('actionModal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-[#3c342e] text-white font-bold text-xs">OK</button>`);
+      openModal(`<div class="text-sm font-bold mb-3">${msg}</div><button onclick="document.getElementById('actionModal').classList.add('hidden')" class="w-full py-2 rounded-xl bg-[#3c342e] text-white font-bold text-xs">Ok nha</button>`);
     }
 
     function openBuyModal(tileId) {
-      const t = BOARD[tileId];
-      const p = state.players[state.turn];
+      const t = BOARD[tileId], p = state.players[state.turn];
       openModal(`
         <div class="text-center">
           <div class="text-3xl mb-1">${t.icon}</div>
-          <div class="text-xs font-bold uppercase text-stone-500">${t.tag}</div>
+          <div class="text-xs font-bold uppercase text-amber-700">${t.tag}</div>
           <h3 class="text-lg font-extrabold mb-2">${t.name}</h3>
-          <p class="text-sm mb-4">Unowned! Buy for <b>${t.price} LC</b> or send to mandatory Auction?</p>
+          <p class="text-sm mb-4">Mua chỗ này không ${p.name}? Giá <b>${t.price} LC</b>.</p>
           <div class="flex gap-2">
-            <button id="btnConfirmBuy" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm" ${p.cash < t.price ? 'disabled style="opacity:0.5"' : ''}>Buy (${t.price} LC)</button>
-            <button id="btnDeclineAuction" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">Auction</button>
+            <button id="btnConfirmBuy" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm" ${p.cash < t.price ? 'disabled style="opacity:0.5"' : ''}>Mua liền (${t.price} LC)</button>
+            <button id="btnDeclineAuction" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">Đấu giá</button>
           </div>
         </div>
       `);
       document.getElementById('btnConfirmBuy').onclick = () => {
-        p.cash -= t.price;
-        state.props[tileId].owner = p.id;
-        logMsg(`${p.name} bought ${t.name} for ${t.price} LC.`);
-        closeModal();
-        saveState();
+        p.cash -= t.price; state.props[tileId].owner = p.id;
+        logMsg(`Ủa, đại gia mới nổi! ${p.name} vừa mua ${t.name} (${t.price} LC).`);
+        closeModal(); saveState();
       };
-      document.getElementById('btnDeclineAuction').onclick = () => {
-        closeModal();
-        startAuction(tileId);
-      };
+      document.getElementById('btnDeclineAuction').onclick = () => { closeModal(); startAuction(tileId); };
     }
 
     function startAuction(tileId) {
       const t = BOARD[tileId];
-      let highestBid = 10;
-      let highestBidder = state.turn;
-      let activeBidder = 1 - state.turn;
+      let highestBid = 10, highestBidder = state.turn, activeBidder = 1 - state.turn;
       const drawAuction = () => {
         const bp = state.players[activeBidder];
         openModal(`
           <div class="text-center">
-            <div class="text-xs font-bold text-amber-700 uppercase">Mandatory Auction</div>
+            <div class="text-xs font-bold text-amber-700 uppercase">Đấu giá bắt buộc</div>
             <h3 class="text-lg font-extrabold my-1">${t.icon} ${t.name}</h3>
-            <p class="text-xs text-stone-600 mb-3">Highest Bid: <b>${highestBid} LC</b> (${state.players[highestBidder].name})</p>
-            <p class="text-sm font-bold mb-3">${bp.name}'s turn to bid (Cash: ${bp.cash} LC)</p>
+            <p class="text-xs text-stone-600 mb-3">Giá cao nhất: <b>${highestBid} LC</b> (${state.players[highestBidder].name})</p>
+            <p class="text-sm font-bold mb-3">Tới lượt ${bp.name} trả giá (Ví: ${bp.cash} LC)</p>
             <div class="flex gap-2">
-              <button id="btnBidPlus" class="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs" ${bp.cash < highestBid+10?'disabled':''}>Bid ${highestBid+10} LC</button>
-              <button id="btnBidPass" class="flex-1 py-2 rounded-xl bg-stone-500 text-white font-bold text-xs">Pass (Sold!)</button>
+              <button id="btnBidPlus" class="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs" ${bp.cash < highestBid+10?'disabled':''}>Trả ${highestBid+10} LC</button>
+              <button id="btnBidPass" class="flex-1 py-2 rounded-xl bg-stone-500 text-white font-bold text-xs">Bỏ qua (Chốt đơn!)</button>
             </div>
           </div>
         `);
         document.getElementById('btnBidPlus').onclick = () => {
-          highestBid += 10;
-          highestBidder = activeBidder;
-          activeBidder = 1 - activeBidder;
-          drawAuction();
+          highestBid += 10; highestBidder = activeBidder; activeBidder = 1 - activeBidder; drawAuction();
         };
         document.getElementById('btnBidPass').onclick = () => {
           const w = state.players[highestBidder];
-          w.cash -= highestBid;
-          w.stats.auctionsWon++;
-          state.props[tileId].owner = highestBidder;
-          logMsg(`🔨 Auction SOLD! ${w.name} won ${t.name} for ${highestBid} LC.`);
-          closeModal();
-          saveState();
+          w.cash -= highestBid; w.stats.auctionsWon++; state.props[tileId].owner = highestBidder;
+          logMsg(`🔨 Chốt đơn đấu giá! ${w.name} hốt ${t.name} với giá ${highestBid} LC.`);
+          closeModal(); saveState();
         };
       };
       drawAuction();
     }
 
-    // ================= TURN, DICE, JAIL & LANDING =================
+    // ================= TURN, 3D DICE, HOP-BY-HOP MOVEMENT & JAIL =================
     async function rollDiceAction() {
-      if (state.phase !== 'roll' || !isMyTurn()) return;
-      const d1El = document.getElementById('die1'), d2El = document.getElementById('die2');
-      d1El.classList.add('rolling'); d2El.classList.add('rolling');
-      setTimeout(() => { d1El.classList.remove('rolling'); d2El.classList.remove('rolling'); }, 450);
-
+      if (state.phase !== 'roll' || !isMyTurn() || isAnimatingMove) return;
+      isAnimatingMove = true;
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
       state.dice = [d1, d2];
+      setDieRotation('die1', d1, true);
+      setDieRotation('die2', d2, true);
+      render();
+      await new Promise(r => setTimeout(r, 1150));
+
       const isDouble = d1 === d2;
       const p = state.players[state.turn];
-      logMsg(`${p.name} rolled ${d1} + ${d2} = ${d1+d2}${isDouble?' (DOUBLES!)':''}`);
+      logMsg(`${p.name} tung được ${d1} + ${d2} = ${d1+d2}${isDouble?' (ĐÔI LUÔN!)':''}`);
 
       if (isDouble) {
-        state.doublesCount++;
-        state.lastRollWasDouble = true;
+        state.doublesCount++; state.lastRollWasDouble = true;
         if (state.doublesCount >= 3) {
-          sendToJail(p.id, '3 consecutive doubles!');
-          saveState();
-          return;
+          isAnimatingMove = false;
+          sendToJail(p.id, 'Tung đôi 3 lần liên tiếp!');
+          saveState(); return;
         }
       } else {
-        state.doublesCount = 0;
-        state.lastRollWasDouble = false;
+        state.doublesCount = 0; state.lastRollWasDouble = false;
       }
 
-      movePlayerSteps(p.id, d1 + d2);
+      await movePlayerStepsAnimated(p.id, d1 + d2);
     }
 
     function sendToJail(playerId, reason) {
       const p = state.players[playerId];
-      p.pos = 10;
-      p.inJail = true;
-      p.jailTries = 0;
-      p.stats.jailVisits++;
-      state.doublesCount = 0;
-      state.lastRollWasDouble = false;
-      state.phase = 'after';
-      logMsg(`🚨 ${p.name} sent to Jail (Badminton Court): ${reason}`);
+      p.pos = 10; p.inJail = true; p.jailTries = 0; p.stats.jailVisits++;
+      state.doublesCount = 0; state.lastRollWasDouble = false; state.phase = 'after';
+      logMsg(`🚨 ${p.name} bị tóm vô tù (Sân cầu lông): ${reason}`);
     }
 
-    function movePlayerSteps(playerId, steps) {
+    async function movePlayerStepsAnimated(playerId, steps) {
       const p = state.players[playerId];
-      const oldPos = p.pos;
-      p.pos = (p.pos + steps + 40) % 40;
-      if (steps > 0 && p.pos < oldPos) {
-        p.cash += 200;
-        logMsg(`🏁 ${p.name} passed GO (CTXH Basecamp) and collected +200 LC!`);
+      const dir = steps >= 0 ? 1 : -1;
+      const count = Math.abs(steps);
+      isAnimatingMove = true;
+      for (let i = 0; i < count; i++) {
+        const oldPos = p.pos;
+        p.pos = (p.pos + dir + 40) % 40;
+        if (dir > 0 && p.pos < oldPos) {
+          p.cash += 200;
+          logMsg(`🏁 ${p.name} qua ô Bắt đầu: CTXH (+200 LC)!`);
+        }
+        render();
+        await new Promise(r => setTimeout(r, 170));
       }
+      isAnimatingMove = false;
       resolveLanding(p.id);
     }
 
     function resolveLanding(playerId) {
-      const p = state.players[playerId];
-      const t = BOARD[p.pos];
+      const p = state.players[playerId], t = BOARD[p.pos];
       state.phase = 'after';
-      logMsg(`${p.name} landed on ${t.name}.`);
+      logMsg(`${p.name} đáp xuống ${t.name}.`);
 
       if (t.type === 'prop' || t.type === 'transit' || t.type === 'utility') {
         const ps = state.props[t.id];
-        if (ps.owner === null) {
-          saveState();
-          openBuyModal(t.id);
-          return;
-        } else if (ps.owner !== p.id && !ps.mortgaged) {
+        if (ps.owner === null) { saveState(); openBuyModal(t.id); return; }
+        else if (ps.owner !== p.id && !ps.mortgaged) {
           const rent = calcRent(t.id, state.dice[0] + state.dice[1]);
-          chargePlayer(p.id, ps.owner, rent, `rent on ${t.name}`);
+          chargePlayer(p.id, ps.owner, rent, `thuê nhà ${t.name}`);
         }
       } else if (t.type === 'tax') {
         chargePlayer(p.id, -1, t.amount, t.name);
       } else if (t.type === 'gotojail') {
-        sendToJail(p.id, 'Landed on Go To Jail (Badminton Court)');
-      } else if (t.type === 'chance') {
-        drawCard('chance');
-        return;
-      } else if (t.type === 'chest') {
-        drawCard('chest');
-        return;
-      }
+        sendToJail(p.id, 'Đáp trúng ô Đi Tù Nha!');
+      } else if (t.type === 'chance') { drawCard('chance'); return; }
+      else if (t.type === 'chest') { drawCard('chest'); return; }
       saveState();
     }
 
@@ -1057,24 +1251,24 @@
       openModal(`
         <div class="text-center">
           <div class="text-xs font-extrabold uppercase tracking-wider ${deckType==='chance'?'text-orange-600':'text-sky-600'} mb-2">
-            ${deckType === 'chance' ? '❓ CHANCE' : '🎁 COMMUNITY CHEST'}
+            ${deckType === 'chance' ? '❓ CƠ HỘI' : '🎁 KHÍ VẬN'}
           </div>
           <p class="text-sm font-semibold mb-5">${card.text}</p>
-          <button id="btnResolveCard" class="w-full py-2.5 rounded-xl bg-[#3c342e] text-white font-bold text-sm">Resolve</button>
+          <button id="btnResolveCard" class="w-full py-2.5 rounded-xl bg-[#3c342e] text-white font-bold text-sm">Ok luôn!</button>
         </div>
       `);
-      document.getElementById('btnResolveCard').onclick = () => {
+      document.getElementById('btnResolveCard').onclick = async () => {
         closeModal();
-        logMsg(`${deckType==='chance'?'Chance':'Chest'}: ${card.text}`);
+        logMsg(`${deckType==='chance'?'Cơ Hội':'Khí Vận'}: ${card.text}`);
         if (card.act === 'gain') p.cash += card.amt;
-        else if (card.act === 'pay') chargePlayer(p.id, -1, card.amt, 'Card');
-        else if (card.act === 'payOpp') chargePlayer(p.id, 1 - p.id, card.amt, 'Card');
-        else if (card.act === 'gainOpp') chargePlayer(1 - p.id, p.id, card.amt, 'Card');
+        else if (card.act === 'pay') chargePlayer(p.id, -1, card.amt, 'Thẻ bài');
+        else if (card.act === 'payOpp') chargePlayer(p.id, 1 - p.id, card.amt, 'Thẻ bài');
+        else if (card.act === 'gainOpp') chargePlayer(1 - p.id, p.id, card.amt, 'Thẻ bài');
         else if (card.act === 'jailCard') p.jailCards++;
-        else if (card.act === 'jail') sendToJail(p.id, 'Card');
-        else if (card.act === 'moveRel') { movePlayerSteps(p.id, card.delta); return; }
+        else if (card.act === 'jail') sendToJail(p.id, 'Thẻ bài');
+        else if (card.act === 'moveRel') { await movePlayerStepsAnimated(p.id, card.delta); return; }
         else if (card.act === 'moveTo') {
-          if (card.collectGo && card.pos < p.pos) { p.cash += 200; logMsg(`${p.name} passed GO (+200 LC).`); }
+          if (card.collectGo && card.pos < p.pos) { p.cash += 200; logMsg(`${p.name} qua ô Bắt đầu (+200 LC).`); }
           p.pos = card.pos; resolveLanding(p.id); return;
         }
         else if (card.act === 'nearestTransit') {
@@ -1092,12 +1286,9 @@
           Object.values(state.props).forEach(pr => {
             if (pr.owner === p.id) { if (pr.houses===5) ht++; else h += pr.houses; }
           });
-          chargePlayer(p.id, -1, h*card.h + ht*card.ht, 'Repairs');
+          chargePlayer(p.id, -1, h*card.h + ht*card.ht, 'Bảo trì');
         }
-        else if (card.act === 'minigame') {
-          openMiniGameHub();
-          return;
-        }
+        else if (card.act === 'minigame') { openMiniGameHub(); return; }
         saveState();
       };
     }
@@ -1109,33 +1300,27 @@
       if (d.cash < state.debt.amount) return;
       d.cash -= state.debt.amount;
       if (state.debt.creditor >= 0) state.players[state.debt.creditor].cash += state.debt.amount;
-      logMsg(`${d.name} cleared debt of ${state.debt.amount} LC.`);
-      state.debt = null;
-      state.phase = 'after';
-      saveState();
+      logMsg(`${d.name} đã trả sạch nợ ${state.debt.amount} LC.`);
+      state.debt = null; state.phase = 'after'; saveState();
     };
-
     document.getElementById('btnDeclareBankruptcy').onclick = () => {
       if (!state.debt) return;
-      const loserId = state.debt.debtor;
-      const winnerId = 1 - loserId;
-      state.players[loserId].bankrupt = true;
-      state.winner = winnerId;
-      state.phase = 'over';
+      const loserId = state.debt.debtor, winnerId = 1 - loserId;
+      state.players[loserId].bankrupt = true; state.winner = winnerId; state.phase = 'over';
       const w = state.players[winnerId], l = state.players[loserId];
-      logMsg(`🏆 ${l.name} went BANKRUPT! ${w.name} wins LOVEOPOLY!`);
+      logMsg(`🏆 ${l.name} phá sản rồi! ${w.name} chiến thắng LOVEOPOLY!`);
       saveState();
       openModal(`
         <div class="text-center">
           <div class="text-4xl mb-2">🎉🏆🎉</div>
-          <div class="font-pixel text-sm text-amber-600 mb-2">GAME OVER</div>
-          <h2 class="text-xl font-extrabold mb-3">${w.name} (${w.real}) Wins!</h2>
-          <p class="text-xs text-stone-600 mb-4">${l.name} declared bankruptcy. Final cash: ${w.cash} LC vs ${l.cash} LC.</p>
+          <div class="font-pixel text-sm text-amber-600 mb-2">HẾT TRẬN!</div>
+          <h2 class="text-xl font-extrabold mb-3">${w.name} (${w.real}) Thắng rồi!</h2>
+          <p class="text-xs text-stone-600 mb-4">${l.name} tuyên bố phá sản. Tiền mặt cuối trận: ${w.cash} LC vs ${l.cash} LC.</p>
           <div class="grid grid-cols-2 gap-2 text-[11px] bg-stone-50 p-3 rounded-xl border mb-4 text-left">
-            <div><b>Alex Stats</b><br>Rent Paid: ${state.players[0].stats.rentPaid} LC<br>Auctions: ${state.players[0].stats.auctionsWon}<br>Jail Visits: ${state.players[0].stats.jailVisits}</div>
-            <div><b>Nu Stats</b><br>Rent Paid: ${state.players[1].stats.rentPaid} LC<br>Auctions: ${state.players[1].stats.auctionsWon}<br>Jail Visits: ${state.players[1].stats.jailVisits}</div>
+            <div><b>Thống kê Alex</b><br>Tiền thuê trả: ${state.players[0].stats.rentPaid} LC<br>Đấu giá thắng: ${state.players[0].stats.auctionsWon}<br>Vô tù: ${state.players[0].stats.jailVisits} lần</div>
+            <div><b>Thống kê Nu</b><br>Tiền thuê trả: ${state.players[1].stats.rentPaid} LC<br>Đấu giá thắng: ${state.players[1].stats.auctionsWon}<br>Vô tù: ${state.players[1].stats.jailVisits} lần</div>
           </div>
-          <button onclick="location.reload()" class="w-full py-2.5 rounded-xl bg-[#3c342e] text-white font-bold text-sm">Play Again</button>
+          <button onclick="location.reload()" class="w-full py-2.5 rounded-xl bg-[#3c342e] text-white font-bold text-sm">Chơi lại ván mới</button>
         </div>
       `);
     };
@@ -1146,26 +1331,26 @@
       const myP = Object.entries(state.props).filter(([,v]) => v.owner === p.id && v.houses === 0);
       const opP = Object.entries(state.props).filter(([,v]) => v.owner === opp.id && v.houses === 0);
       openModal(`
-        <h3 class="font-extrabold text-base mb-2">Trade: ${p.name} ↔ ${opp.name}</h3>
+        <h3 class="font-extrabold text-base mb-2">Trao đổi tài sản: ${p.name} ↔ ${opp.name}</h3>
         <div class="space-y-2 text-xs mb-4">
-          <label class="block font-bold">${p.name} offers cash (LC):</label>
+          <label class="block font-bold">${p.name} đưa tiền (LC):</label>
           <input id="trGiveCash" type="number" value="0" min="0" max="${p.cash}" class="w-full border rounded-lg px-2 py-1" />
-          <label class="block font-bold">${p.name} offers property:</label>
+          <label class="block font-bold">${p.name} đưa đất:</label>
           <select id="trGiveProp" class="w-full border rounded-lg px-2 py-1">
-            <option value="">None</option>
+            <option value="">Không có</option>
             ${myP.map(([id]) => `<option value="${id}">${BOARD[id].name}</option>`).join('')}
           </select>
-          <label class="block font-bold">${opp.name} gives cash (LC):</label>
+          <label class="block font-bold">${opp.name} trả lại tiền (LC):</label>
           <input id="trGetCash" type="number" value="0" min="0" max="${opp.cash}" class="w-full border rounded-lg px-2 py-1" />
-          <label class="block font-bold">${opp.name} gives property:</label>
+          <label class="block font-bold">${opp.name} trả lại đất:</label>
           <select id="trGetProp" class="w-full border rounded-lg px-2 py-1">
-            <option value="">None</option>
+            <option value="">Không có</option>
             ${opP.map(([id]) => `<option value="${id}">${BOARD[id].name}</option>`).join('')}
           </select>
         </div>
         <div class="flex gap-2">
-          <button id="btnExecTrade" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Accept & Swap</button>
-          <button onclick="document.getElementById('actionModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl bg-stone-400 text-white font-bold text-xs">Cancel</button>
+          <button id="btnExecTrade" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Chốt trao đổi</button>
+          <button onclick="document.getElementById('actionModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl bg-stone-400 text-white font-bold text-xs">Hủy</button>
         </div>
       `);
       document.getElementById('btnExecTrade').onclick = () => {
@@ -1173,65 +1358,57 @@
         const rc = parseInt(document.getElementById('trGetCash').value) || 0;
         const gp = document.getElementById('trGiveProp').value;
         const rp = document.getElementById('trGetProp').value;
-        if (gc > p.cash || rc > opp.cash) return showToast('Insufficient cash for trade.');
-        p.cash += rc - gc;
-        opp.cash += gc - rc;
+        if (gc > p.cash || rc > opp.cash) return showToast('Ví không đủ tiền để trao đổi!');
+        p.cash += rc - gc; opp.cash += gc - rc;
         if (gp !== '') state.props[gp].owner = opp.id;
         if (rp !== '') state.props[rp].owner = p.id;
-        logMsg(`🤝 Trade completed between ${p.name} and ${opp.name}!`);
-        closeModal();
-        saveState();
+        logMsg(`🤝 ${p.name} và ${opp.name} vừa chốt kèo trao đổi!`);
+        closeModal(); saveState();
       };
     };
 
     // ================= 5 MINI-GAMES HUB =================
     function openMiniGameHub() {
       openModal(`
-        <h3 class="font-extrabold text-base mb-1">Mini-Game Arcade (Side Rewards)</h3>
-        <p class="text-[11px] text-stone-500 mb-3">Competitive: +60 / +20 / +35 tie • Co-op: +40 pass / +15 fail</p>
+        <h3 class="font-extrabold text-base mb-1">Trò vui bên lề (5 Mini-Game)</h3>
+        <p class="text-[11px] text-stone-500 mb-3">Thắng: +60 / Thua: +20 / Hòa: +35 • Phối hợp: +40 đạt / +15 trượt</p>
         <div class="space-y-2">
-          <button onclick="window._mgBanhSu()" class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-left text-xs font-bold">1. 🥐 Bánh Su Catch (Co-op)</button>
-          <button onclick="window._mgMilkTea()" class="w-full py-2 px-3 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-300 text-left text-xs font-bold">2. 🧋 Milk Tea Reflex (Competitive)</button>
-          <button onclick="window._mgBadminton()" class="w-full py-2 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-left text-xs font-bold">3. 🏸 Badminton Volley (1-Button Timing)</button>
-          <button onclick="window._mgMemory()" class="w-full py-2 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-left text-xs font-bold">4. 🃏 Pixel Item Memory (4×3 Grid)</button>
-          <button onclick="window._mgSameBrain()" class="w-full py-2 px-3 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-300 text-left text-xs font-bold">5. 🧠 Same Brain Vote (Co-op)</button>
+          <button onclick="window._mgBanhSu()" class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-left text-xs font-bold">1. 🥐 Chụp Bánh Su (Phối hợp)</button>
+          <button onclick="window._mgMilkTea()" class="w-full py-2 px-3 rounded-xl bg-pink-100 hover:bg-pink-200 border border-pink-300 text-left text-xs font-bold">2. 🧋 Phản xạ Trà Sữa (Thi đấu)</button>
+          <button onclick="window._mgBadminton()" class="w-full py-2 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-left text-xs font-bold">3. 🏸 Cầu lông tốc chiến</button>
+          <button onclick="window._mgMemory()" class="w-full py-2 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-left text-xs font-bold">4. 🃏 Lật hình kỷ niệm (4×3)</button>
+          <button onclick="window._mgSameBrain()" class="w-full py-2 px-3 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-300 text-left text-xs font-bold">5. 🧠 Thần giao cách cảm (Chọn món)</button>
         </div>
-        <button onclick="document.getElementById('actionModal').classList.add('hidden')" class="mt-3 w-full py-2 rounded-xl bg-stone-500 text-white text-xs font-bold">Close</button>
+        <button onclick="document.getElementById('actionModal').classList.add('hidden')" class="mt-3 w-full py-2 rounded-xl bg-stone-500 text-white text-xs font-bold">Đóng</button>
       `);
     }
     document.getElementById('btnOpenMiniGames').onclick = openMiniGameHub;
 
     window._mgBanhSu = () => {
       let caught = 0;
-      openModal(`
-        <div class="text-center">
-          <h3 class="font-bold text-sm mb-2">🥐 Bánh Su Catch (Tap 8 fast!)</h3>
-          <div id="bsCount" class="text-2xl font-extrabold text-amber-600 mb-3">0 / 8</div>
-          <button id="btnCatchBs" class="w-full py-4 rounded-xl bg-amber-500 text-white font-bold text-lg active:scale-95">Catch Bánh Su!</button>
-        </div>
-      `);
+      openModal(`<div class="text-center"><h3 class="font-bold text-sm mb-2">🥐 Chụp Bánh Su (Bấm nhanh 8 cái!)</h3><div id="bsCount" class="text-2xl font-extrabold text-amber-600 mb-3">0 / 8</div><button id="btnCatchBs" class="w-full py-4 rounded-xl bg-amber-500 text-white font-bold text-lg active:scale-95">Chụp Bánh Su!</button></div>`);
       const timer = setTimeout(() => {
         state.players[0].cash += 15; state.players[1].cash += 15;
-        logMsg('Bánh Su Catch failed! Both got +15 LC.'); closeModal(); saveState();
+        logMsg('Chụp Bánh Su hụt rồi! Cả hai nhận +15 LC.'); closeModal(); saveState();
       }, 4500);
       document.getElementById('btnCatchBs').onclick = () => {
         caught++; document.getElementById('bsCount').textContent = `${caught} / 8`;
         if (caught >= 8) {
           clearTimeout(timer);
           state.players[0].cash += 40; state.players[1].cash += 40;
-          logMsg('🥐 Bánh Su Catch PASSED! Both got +40 LC.'); closeModal(); saveState();
+          logMsg('🥐 Chụp Bánh Su THÀNH CÔNG! Cả hai nhận +40 LC.'); closeModal(); saveState();
         }
       };
     };
 
     window._mgMilkTea = () => {
       let score = 0;
-      const items = ['🧋 Trà Thanh Hoa','🍵 Lài Lục Bảo','🌶️ Spicy Decoy','🧋 Trà Sữa Thăng Hoa','🍢 Cá Viên Decoy'];
+      const items = ['🧋 Trà Thanh Hoa','🍵 Lài Lục Bảo','🌶️ Ớt cay bẫy','🧋 Trà Sữa Thăng Hoa','🍢 Cá viên bẫy'];
       const draw = () => {
         const pick = items[Math.floor(Math.random()*items.length)];
         const isGood = pick.includes('🧋') || pick.includes('🍵');
-        openModal(`<div class="text-center"><h3 class="font-bold text-sm mb-1">Milk Tea Reflex (Score: ${score})</h3><div class="text-xl font-bold my-4">${pick}</div><div class="flex gap-2"><button id="mtYes" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-bold">DRINK!</button><button id="mtNo" class="flex-1 py-2.5 bg-stone-500 text-white rounded-xl font-bold">SKIP</button></div></div>`);
-        const next = (ok) => { score += ok ? 1 : -1; if (score >= 4) { const w = state.players[state.turn], l = state.players[1-state.turn]; w.cash += 60; l.cash += 20; logMsg(`🧋 ${w.name} won Milk Tea Reflex (+60 LC / +20 LC)!`); closeModal(); saveState(); } else draw(); };
+        openModal(`<div class="text-center"><h3 class="font-bold text-sm mb-1">Phản xạ Trà Sữa (Điểm: ${score})</h3><div class="text-xl font-bold my-4">${pick}</div><div class="flex gap-2"><button id="mtYes" class="flex-1 py-2.5 bg-emerald-600 text-white rounded-xl font-bold">UỐNG LIỀN!</button><button id="mtNo" class="flex-1 py-2.5 bg-stone-500 text-white rounded-xl font-bold">BỎ QUA</button></div></div>`);
+        const next = (ok) => { score += ok ? 1 : -1; if (score >= 4) { const w = state.players[state.turn], l = state.players[1-state.turn]; w.cash += 60; l.cash += 20; logMsg(`🧋 ${w.name} thắng Phản xạ Trà Sữa (+60 LC / +20 LC)!`); closeModal(); saveState(); } else draw(); };
         document.getElementById('mtYes').onclick = () => next(isGood);
         document.getElementById('mtNo').onclick = () => next(!isGood);
       };
@@ -1240,9 +1417,8 @@
 
     window._mgBadminton = () => {
       const winner = Math.random() < 0.5 ? 0 : 1;
-      state.players[winner].cash += 60;
-      state.players[1-winner].cash += 20;
-      logMsg(`🏸 Badminton Volley: ${state.players[winner].name} won the rally (+60 LC vs +20 LC)!`);
+      state.players[winner].cash += 60; state.players[1-winner].cash += 20;
+      logMsg(`🏸 Cầu lông tốc chiến: ${state.players[winner].name} thắng (+60 LC vs +20 LC)!`);
       closeModal(); saveState();
     };
 
@@ -1250,12 +1426,11 @@
       const icons = ['🏆','🎫','🧪','🤗','💋','🎁'];
       const deck = [...icons, ...icons].sort(() => Math.random()-0.5);
       let first = null, matched = 0;
-      openModal(`<h3 class="font-bold text-sm text-center mb-2">Pixel Item Memory (4×3)</h3><div id="memGrid" class="grid grid-cols-4 gap-2 mb-3"></div>`);
+      openModal(`<h3 class="font-bold text-sm text-center mb-2">Lật hình kỷ niệm (4×3)</h3><div id="memGrid" class="grid grid-cols-4 gap-2 mb-3"></div>`);
       const grid = document.getElementById('memGrid');
-      deck.forEach((ic, idx) => {
+      deck.forEach(ic => {
         const b = document.createElement('button');
-        b.className = 'h-12 bg-stone-200 rounded-lg text-xl font-bold';
-        b.textContent = '?';
+        b.className = 'h-12 bg-stone-200 rounded-lg text-xl font-bold'; b.textContent = '?';
         b.onclick = () => {
           if (b.textContent !== '?' || first === b) return;
           b.textContent = ic;
@@ -1264,8 +1439,7 @@
             matched++; first = null;
             if (matched === 6) {
               state.players[0].cash += 35; state.players[1].cash += 35;
-              logMsg('🃏 Pixel Item Memory completed! Tie reward +35 LC each.');
-              closeModal(); saveState();
+              logMsg('🃏 Lật hình hoàn tất! Hòa nhau +35 LC mỗi người.'); closeModal(); saveState();
             }
           } else {
             const f = first; first = null;
@@ -1277,73 +1451,63 @@
     };
 
     window._mgSameBrain = () => {
-      openModal(`
-        <h3 class="font-bold text-sm text-center mb-3">🧠 Same Brain Vote: Pick Dinner!</h3>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="window._sbPick('Bún Bò')" class="py-3 bg-orange-100 rounded-xl font-bold text-xs">Bún Bò</button>
-          <button onclick="window._sbPick('Bún Chả')" class="py-3 bg-amber-100 rounded-xl font-bold text-xs">Bún Chả</button>
-          <button onclick="window._sbPick('Lẩu Bò')" class="py-3 bg-red-100 rounded-xl font-bold text-xs">Lẩu Bò</button>
-        </div>
-      `);
+      openModal(`<h3 class="font-bold text-sm text-center mb-3">🧠 Thần giao cách cảm: Tối nay ăn gì?</h3><div class="grid grid-cols-3 gap-2"><button onclick="window._sbPick('Bún Bò')" class="py-3 bg-orange-100 rounded-xl font-bold text-xs">Bún Bò</button><button onclick="window._sbPick('Bún Chả')" class="py-3 bg-amber-100 rounded-xl font-bold text-xs">Bún Chả</button><button onclick="window._sbPick('Lẩu Bò')" class="py-3 bg-red-100 rounded-xl font-bold text-xs">Lẩu Bò</button></div>`);
     };
     window._sbPick = (choice) => {
       const opp = ['Bún Bò','Bún Chả','Lẩu Bò'][Math.floor(Math.random()*3)];
       const match = choice === opp;
-      state.players[0].cash += match ? 40 : 15;
-      state.players[1].cash += match ? 40 : 15;
-      logMsg(`🧠 Same Brain (${choice} vs ${opp}): ${match?'MATCH! +40 LC each':'Mismatch! +15 LC each'}.`);
+      state.players[0].cash += match ? 40 : 15; state.players[1].cash += match ? 40 : 15;
+      logMsg(`🧠 Chọn món (${choice} vs ${opp}): ${match?'TRÙNG Ý! +40 LC mỗi người':'Lệch pha rồi! +15 LC mỗi người'}.`);
       closeModal(); saveState();
     };
 
     // ================= BUTTON WIRING =================
+    document.getElementById('btnToggle3D').onclick = () => {
+      document.getElementById('boardRig').classList.toggle('mode-2d');
+    };
     document.getElementById('btnRollDice').onclick = rollDiceAction;
     document.getElementById('btnEndTurn').onclick = () => {
       if (state.phase !== 'after' || !isMyTurn()) return;
       if (state.lastRollWasDouble && !state.players[state.turn].inJail) {
         state.phase = 'roll';
-        logMsg(`${state.players[state.turn].name} gets a bonus roll for doubles!`);
+        logMsg(`${state.players[state.turn].name} được tung thêm lượt vì ra đôi!`);
       } else {
-        state.turn = 1 - state.turn;
-        state.turnId++;
-        state.doublesCount = 0;
-        state.lastRollWasDouble = false;
-        state.phase = 'roll';
+        state.turn = 1 - state.turn; state.turnId++;
+        state.doublesCount = 0; state.lastRollWasDouble = false; state.phase = 'roll';
       }
       saveState();
     };
-
     document.getElementById('btnJailPay').onclick = () => {
       const p = state.players[state.turn];
-      if (p.cash < 50) return showToast('Need 50 LC to pay Jail fine.');
+      if (p.cash < 50) return showToast('Cần 50 LC để đóng phạt ra tù.');
       p.cash -= 50; p.inJail = false; p.jailTries = 0;
-      logMsg(`${p.name} paid 50 LC fine and left Jail.`);
-      saveState();
+      logMsg(`${p.name} đóng 50 LC và được thả khỏi tù.`); saveState();
     };
     document.getElementById('btnJailCard').onclick = () => {
       const p = state.players[state.turn];
       if (p.jailCards <= 0) return;
       p.jailCards--; p.inJail = false; p.jailTries = 0;
-      logMsg(`${p.name} used a Get Out of Jail Free card!`);
-      saveState();
+      logMsg(`${p.name} dùng thẻ Ra Tù Miễn Phí!`); saveState();
     };
-    document.getElementById('btnJailRoll').onclick = () => {
+    document.getElementById('btnJailRoll').onclick = async () => {
       const p = state.players[state.turn];
       const d1 = 1 + Math.floor(Math.random()*6), d2 = 1 + Math.floor(Math.random()*6);
       state.dice = [d1, d2];
+      setDieRotation('die1', d1, true); setDieRotation('die2', d2, true);
       p.jailTries++;
+      await new Promise(r => setTimeout(r, 900));
       if (d1 === d2) {
         p.inJail = false; p.jailTries = 0;
-        logMsg(`${p.name} rolled doubles (${d1}+${d2}) and escaped Jail!`);
-        movePlayerSteps(p.id, d1+d2);
+        logMsg(`${p.name} tung đôi (${d1}+${d2}) và vượt ngục thành công!`);
+        await movePlayerStepsAnimated(p.id, d1+d2);
       } else if (p.jailTries >= 3) {
         p.inJail = false; p.jailTries = 0;
-        chargePlayer(p.id, -1, 50, '3rd failed Jail roll');
-        if (state.phase !== 'debt') movePlayerSteps(p.id, d1+d2);
+        chargePlayer(p.id, -1, 50, 'Lần thử thứ 3 thất bại');
+        if (state.phase !== 'debt') await movePlayerStepsAnimated(p.id, d1+d2);
         else saveState();
       } else {
-        logMsg(`${p.name} failed doubles (${d1}+${d2}). Jail attempt ${p.jailTries}/3.`);
-        state.phase = 'after';
-        saveState();
+        logMsg(`${p.name} chưa ra đôi (${d1}+${d2}). Lần thử ${p.jailTries}/3.`);
+        state.phase = 'after'; saveState();
       }
     };
 
@@ -1351,18 +1515,17 @@
     function enterGame() {
       document.getElementById('lobbyModal').classList.add('hidden');
       document.getElementById('gameApp').classList.remove('hidden');
+      buildDie3D('die1'); buildDie3D('die2');
       buildBoardDOM();
       render();
     }
-
     document.getElementById('btnStartHotseat').onclick = () => {
       isOnlineMode = false;
-      document.getElementById('modeBadge').textContent = 'Hotseat Demo';
+      document.getElementById('modeBadge').textContent = 'Chơi chung 1 máy';
       enterGame();
     };
-
     document.getElementById('btnCreateRoom').onclick = async () => {
-      if (!db) return showToast('Firebase not configured — use Hotseat Demo Mode.');
+      if (!db) return showToast('Firebase chưa được cấu hình — hãy dùng Chơi thử 2 người trên 1 máy.');
       roomCode = Math.random().toString(36).substring(2, 7).toUpperCase();
       isOnlineMode = true; localPlayerId = 0;
       const ref = doc(db, 'artifacts', appId, 'public', 'data', 'loveopoly_rooms', roomCode);
@@ -1372,18 +1535,17 @@
       }, (err) => console.error(err));
       document.getElementById('modeBadge').textContent = 'Online (Alex)';
       const badge = document.getElementById('roomCodeBadge');
-      badge.textContent = `Room: ${roomCode}`; badge.classList.remove('hidden');
+      badge.textContent = `Phòng: ${roomCode}`; badge.classList.remove('hidden');
       badge.onclick = () => { document.execCommand('copy'); };
       enterGame();
     };
-
     document.getElementById('btnJoinRoom').onclick = async () => {
-      if (!db) return showToast('Firebase not configured — use Hotseat Demo Mode.');
+      if (!db) return showToast('Firebase chưa được cấu hình — hãy dùng Chơi thử 2 người trên 1 máy.');
       const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if (code.length < 4) return showToast('Enter a valid 5-character room code.');
+      if (code.length < 4) return showToast('Vui lòng nhập mã phòng hợp lệ (5 ký tự).');
       const ref = doc(db, 'artifacts', appId, 'public', 'data', 'loveopoly_rooms', code);
       const snap = await getDoc(ref);
-      if (!snap.exists()) return showToast('Room not found!');
+      if (!snap.exists()) return showToast('Không tìm thấy phòng này!');
       roomCode = code; isOnlineMode = true; localPlayerId = 1;
       state = JSON.parse(snap.data().state);
       unsubRoom = onSnapshot(ref, (s) => {
@@ -1391,7 +1553,7 @@
       }, (err) => console.error(err));
       document.getElementById('modeBadge').textContent = 'Online (Nu)';
       const badge = document.getElementById('roomCodeBadge');
-      badge.textContent = `Room: ${roomCode}`; badge.classList.remove('hidden');
+      badge.textContent = `Phòng: ${roomCode}`; badge.classList.remove('hidden');
       enterGame();
     };
   </script>
